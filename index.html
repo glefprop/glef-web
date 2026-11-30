@@ -1112,34 +1112,25 @@ const PROPIEDADES = [
 ];
 
 /* ===== MERCADO: notas y datos del sector ===== */
-const MERCADO_ACTUALIZADO = "23 de noviembre de 2026";
+const MERCADO_ACTUALIZADO = "30 de noviembre de 2026";
 const MERCADO = [
  {
   "cat": "Córdoba · Actividad",
-  "dato": "-9%",
-  "titulo": "Las escrituras caen en 2026 y el tercer trimestre fue el peor",
-  "texto": "Entre enero y septiembre se firmaron 39.782 escrituras en la provincia, 3.944 menos que en 2025. El tercer trimestre bajó 12,2% y septiembre cerró con 5.053 actos, 13,1% por debajo del año anterior. Solo marzo y junio crecieron.",
+  "dato": "-3,6%",
+  "titulo": "Las escrituras repuntan en octubre pero siguen debajo de 2025",
+  "texto": "En octubre se firmaron 5.642 escrituras en la provincia, 589 más que en septiembre, una mejora mensual de 11,7%. Frente a octubre de 2025 hubo 211 actos menos, una caída de 3,6%, por lo que la recuperación del mes todavía no alcanza para igualar el año pasado.",
   "fuente": "Colegio de Escribanos de Córdoba vía Perfil",
-  "fecha": "8 oct 2026",
-  "url": "https://www.perfil.com/noticias/cordoba/escrituras-en-cordoba-caen-9-en-2026-y-el-tercer-trimestre-acentua-la-baja.phtml"
+  "fecha": "25 nov 2026",
+  "url": "https://www.perfil.com/cordoba/ventas-de-inmuebles-en-rojo-las-escrituras-cayeron-un-36-en-cordoba-asXee7S3dZn9"
  },
  {
   "cat": "Córdoba · Alquileres",
-  "dato": "-13,6%",
-  "titulo": "Los contratos nuevos quedan debajo de la inflación",
-  "texto": "En septiembre, un departamento que se vuelve a alquilar sale 15,3% más en pesos que el contrato que vence, pero descontada la inflación queda 13,6% por debajo. En casas la baja real es de 12% y en locales de 9,4%. En Nueva Córdoba, un departamento de un dormitorio ronda hoy entre $550.000 y $600.000.",
-  "fuente": "Colegio Profesional de Inmobiliarios vía Perfil y Cadena 3",
-  "fecha": "13 oct 2026",
-  "url": "https://www.perfil.com/noticias/cordoba/la-oferta-esta-muy-por-encima-de-la-demanda-los-alquileres-bajaron-hasta-136-en-cordoba.phtml"
- },
- {
-  "cat": "Córdoba · Oferta y vacancia",
-  "dato": "+96%",
-  "titulo": "Casi el doble de viviendas para alquilar que a fines de 2023",
-  "texto": "La oferta de viviendas en alquiler es 96,5% mayor que el promedio de septiembre a diciembre de 2023. Aun así, en agosto las operaciones de alquiler cayeron 46,5% y las compraventas 43,7% contra un año antes. La vacancia de viviendas es de 5,7% y la de locales comerciales bajó a 11,1%.",
-  "fuente": "Colegio Profesional de Inmobiliarios vía Cadena 3",
-  "fecha": "13 oct 2026",
-  "url": "https://www.cadena3.com/noticia/viva-la-radio/alquileres-en-cordoba-la-oferta-crecio-casi-al-doble-pero-las-operaciones-cayeron-un-465_602999"
+  "dato": "-35%",
+  "titulo": "Se firmaron muchos menos contratos de alquiler en octubre",
+  "texto": "Las operaciones de alquiler en Córdoba cayeron 35% en octubre contra el mismo mes de 2025, según el centro de estadísticas del Colegio Profesional de Inmobiliarios. Al mismo tiempo, alquilar un departamento ya demanda 35,5% de un sueldo promedio registrado, cuando lo habitual era entre 15% y 20%, y la renta bruta del propietario bajó a 5,2% anual desde 7,2% en 2024.",
+  "fuente": "Colegio Profesional de Inmobiliarios vía Cba24n",
+  "fecha": "16 nov 2026",
+  "url": "https://www.cba24n.com.ar/cordoba/alquileres-en-cordoba--caida-de-contratos-y-retiro-de-propiedades_a6afb726754c2d89a3c57a14e"
  },
  {
   "cat": "Córdoba Capital · Precios",
@@ -1169,6 +1160,15 @@ const MERCADO = [
   "url": "https://mundoempresas.com.ar/construir-una-vivienda-de-5025-m%C2%B2-en-cordoba-costo-536-millones-en-octubre/"
  },
  {
+  "cat": "Córdoba · Créditos",
+  "dato": "7,5% + UVA",
+  "titulo": "Bancor vuelve a ofrecer hipotecarios UVA a 15 y 20 años",
+  "texto": "El Banco de Córdoba lanzó créditos hipotecarios UVA con tasa fija de 7,5% anual para quienes cobran el sueldo en el banco y de 12% para el público general. Financia hasta 75% de la tasación en compras de viviendas nuevas o usadas de hasta 250.000 UVA, con un tope de 72.000 UVA por préstamo, cerca de $159 millones al valor del 25 de noviembre. El titular debe acreditar ingresos de al menos 4 salarios mínimos.",
+  "fuente": "Bancor vía Radio Estación",
+  "fecha": "25 nov 2026",
+  "url": "https://www.radioestacion.com.ar/bancor-lanzo-creditos-hipotecarios-en-uva-a-20-anos-con-tasas-desde-el-75-anual/"
+ },
+ {
   "cat": "Argentina · Créditos",
   "dato": "87.515",
   "titulo": "Cuántos inquilinos podrían sacar un hipotecario, con Córdoba en segundo lugar",
@@ -1181,7 +1181,7 @@ const MERCADO = [
   "cat": "Argentina · Tasas",
   "dato": "6,5% a 12% + UVA",
   "titulo": "Hipotecarios UVA: el mapa de tasas banco por banco",
-  "texto": "Banco Ciudad encabeza con 6,5% más UVA para primera vivienda en CABA, seguido por Nación con 6,7% e ICBC con 6,9%. La mayoría de los privados grandes, como Galicia, Santander, BBVA, Macro e Hipotecario, cobra 7,5%, mientras que Bancor está en 8,9% y Brubank llega a 12%. En todos los casos la primera cuota no puede pasar el 25% de los ingresos.",
+  "texto": "Banco Ciudad encabeza con 6,5% más UVA para primera vivienda en CABA, seguido por Nación con 6,7% e ICBC con 6,9%. La mayoría de los privados grandes, como Galicia, Santander, BBVA, Macro e Hipotecario, cobra 7,5% y Brubank llega a 12%. En todos los casos la primera cuota no puede pasar el 25% de los ingresos.",
   "fuente": "El Cronista",
   "fecha": "16 nov 2026",
   "url": "https://www.cronista.com/economia-politica/creditos-hipotecarios-cual-es-el-mas-barato-y-por-que-importa-la-letra-chica/"
