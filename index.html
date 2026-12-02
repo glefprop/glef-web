@@ -56,7 +56,19 @@ nav.links a:hover{opacity:1}
 .btn-brass{background:var(--cta);color:var(--cta-ink)}
 .btn-solid{background:var(--accent);color:var(--surface)}
 .btn-ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
-@media (max-width:760px){nav.links a.hide-sm{display:none}}
+header.top{position:sticky}
+.menu-btn{display:none;width:44px;height:44px;border:1.5px solid rgba(255,255,255,.6);border-radius:8px;background:transparent;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.menu-btn span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-menu{position:absolute;left:0;right:0;top:100%;background:var(--sierra);border-top:1px solid rgba(255,255,255,.15);box-shadow:0 12px 24px rgba(0,0,0,.25);padding:6px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+.mob-menu[hidden]{display:none!important}
+.mob-menu a{color:#fff;text-decoration:none;font-size:1.1rem;font-weight:600;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.12)}
+.mob-menu a:last-child{border-bottom:0;font-size:.98rem;opacity:.85}
+@media (prefers-reduced-motion:reduce){.menu-btn span{transition:none}}
+@media (max-width:960px){nav.links a.hide-sm{display:none}.menu-btn{display:flex}nav.links .btn-brass{display:none}}
+@media (min-width:961px){.mob-menu{display:none!important}}
 
 /* hero */
 .hero{background:var(--sierra);color:var(--sierra-ink)}
@@ -289,7 +301,18 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
       <a class="hide-sm" href="#calculadora">Calculadora</a>
       <a class="hide-sm" href="#nosotros">Nosotros</a>
       <a class="btn btn-brass" href="#contacto">Contacto</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mob-menu"><span></span><span></span><span></span></button>
     </nav>
+  </div>
+  <div class="mob-menu" id="mob-menu" hidden>
+    <a href="#servicios">Servicios</a>
+    <a href="#propiedades">Propiedades</a>
+    <a href="#vendidos" id="mob-vend" hidden>Vendidos</a>
+    <a href="#mercado">Mercado</a>
+    <a href="#calculadora">Calculadora</a>
+    <a href="#nosotros">Nosotros</a>
+    <a href="#contacto">Contacto</a>
+    <a href="catalogo.pdf" download>Descargar catálogo PDF</a>
   </div>
 </header>
 
@@ -1363,6 +1386,7 @@ document.getElementById("grid").addEventListener("click", e => { const t = e.tar
   if(!vend.length){ sec.hidden = true; return; }
   sec.hidden = false;
   document.getElementById("nav-vend").hidden = false;
+  document.getElementById("mob-vend").hidden = false;
   const g = document.getElementById("vend-grid");
   g.innerHTML = vend.map(p => `
     <button type="button" class="vend" data-open="${esc(p.id)}" aria-label="Ver ficha: ${esc(p.titulo)}">
@@ -1518,6 +1542,14 @@ document.getElementById("merc-grid").innerHTML = MERCADO.map(n => `
   }catch(_){}
 })();
 
+(function(){
+  const btn = document.getElementById("menu-btn"), menu = document.getElementById("mob-menu");
+  const set = open => { menu.hidden = !open; btn.setAttribute("aria-expanded", open); btn.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú"); };
+  btn.addEventListener("click", () => set(menu.hidden));
+  menu.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest("#mob-menu,#menu-btn")) set(false); });
+})();
 render("Todas");
 </script>
 
