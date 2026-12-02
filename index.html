@@ -118,6 +118,9 @@ section{padding-block:72px}
 .nosotros{padding-top:0}
 #mercado + #nosotros .nos-grid{border-top:0}
 
+.sec-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn-cat{font-size:.9rem;padding:9px 16px}
+
 /* vendidos */
 .vendidos{padding-top:56px}
 .vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
@@ -444,11 +447,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
     <div class="wrap">
       <div class="sec-head">
         <div><div class="eyebrow">Disponibles ahora</div><h2>Propiedades</h2></div>
+        <div class="sec-tools"><a class="btn btn-solid btn-cat" href="catalogo.pdf" download>Descargar catálogo PDF</a>
         <div class="filtros" role="group" aria-label="Filtrar por operación">
           <button type="button" data-f="Todas" aria-pressed="true">Todas</button>
           <button type="button" data-f="Venta" aria-pressed="false">Venta</button>
           <button type="button" data-f="Alquiler" aria-pressed="false">Alquiler</button>
           <button type="button" data-f="Lotes" aria-pressed="false">Lotes</button>
+        </div>
         </div>
       </div>
       <div class="grid" id="grid"></div>
@@ -1312,6 +1317,7 @@ function abrir(id){
       <div class="dlg-ctas">
         <a class="btn btn-solid" href="${waLink("Hola, quiero consultar por: " + p.titulo)}" target="_blank" rel="noopener">Consultar por WhatsApp</a>
         ${p.verPropiedad ? `<button type="button" class="btn btn-line" data-goto="${esc(p.verPropiedad)}">Ver precio y ficha</button>` : ""}
+        ${PROPIEDADES.some(x => x.id === p.id) ? `<a class="btn btn-line" href="p/${esc(p.id)}/">Link para compartir</a><a class="btn btn-line" href="fichas/${esc(p.id)}.pdf" download>Ficha PDF</a>` : ""}
       </div>
     </div>`;
   const g = dlg.querySelector("[data-goto]"); if(g) g.addEventListener("click", () => abrir(g.dataset.goto));
