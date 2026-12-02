@@ -137,7 +137,7 @@ section{padding-block:72px}
 .vendidos{padding-top:56px}
 .vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
 .vend{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;min-width:0}
-.vend .foto{position:relative;aspect-ratio:16/10;max-width:100%;background:var(--chip);overflow:hidden}
+.vend .foto{position:relative;aspect-ratio:4/3;max-width:100%;background:var(--chip);overflow:hidden}
 .vend .foto img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.92)}
 .vend .sello{position:absolute;top:12px;left:12px;font:600 .75rem var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:3px;background:#B23A2E;color:#fff}
 .vend .txt{padding:14px 16px;display:grid;gap:4px}
@@ -204,7 +204,7 @@ section{padding-block:72px}
 .filtros button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:24px}
 .card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg);min-width:0}
-.card .foto{position:relative;aspect-ratio:16/10;max-width:100%;background:var(--chip);display:grid;place-items:center;overflow:hidden}
+.card .foto{position:relative;aspect-ratio:4/3;max-width:100%;background:var(--chip);display:grid;place-items:center;overflow:hidden}
 .card .foto img{width:100%;height:100%;object-fit:cover}
 .card .foto svg{width:62%;height:auto;color:var(--muted)}
 .badge{position:absolute;top:12px;left:12px;font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:3px;background:var(--ink);color:var(--bg)}
@@ -285,6 +285,11 @@ textarea{min-height:120px;resize:vertical}
 
 footer{background:var(--sierra);color:var(--sierra-ink);font-size:.9rem}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-block:28px;opacity:.85}
+.foto img,.gal-main img{object-position:center}
+.foto.alto,.gal-main.alto{position:relative;overflow:hidden}
+.foto.alto::before,.gal-main.alto::before{content:"";position:absolute;inset:-24px;background:var(--bg-img) center/cover no-repeat;filter:blur(20px) brightness(.75)}
+.foto.alto img,.gal-main.alto img{position:relative;z-index:1;object-fit:contain!important}
+.foto .estado,.foto .nfotos,.foto .sello{z-index:2}
 </style>
 </head>
 <body>
@@ -1766,6 +1771,13 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const waLink = txt => CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}` : "#contacto";
 const waAdmin = txt => `https://wa.me/${CONFIG.whatsapp2}?text=${encodeURIComponent(txt)}`;
 
+const FLYERS = /(docta-lotes|veneto-manantiales|amboy|lago-azul|docta-locales)-portada/;
+function imgFit(img){
+  if(img.naturalHeight > img.naturalWidth * 0.9 || FLYERS.test(img.src)){
+    const box = img.closest(".foto,.gal-main");
+    if(box){ box.classList.add("alto"); box.style.setProperty("--bg-img", `url("${img.src}")`); }
+  } else { const box = img.closest(".foto,.gal-main"); if(box) box.classList.remove("alto"); }
+}
 function imgErr(img){
   const src = img.getAttribute("src") || "";
   if(src.includes("/resize/")){ img.src = src.replace("/resize/","/").replace("/1200x1200/","/360x266/"); return; }
@@ -1773,7 +1785,7 @@ function imgErr(img){
   img.replaceWith(Object.assign(document.createElement("span"), {className:"ph", innerHTML: ICONOS[box?.dataset.tipo] || ICONOS.casa}));
 }
 const foto = (p, i, cls="") => p.fotos && p.fotos[i]
-  ? `<img class="${cls}${/^https?:/.test(p.fotos[i]) ? " rem" : ""}" src="${esc(p.fotos[i])}" alt="${esc(p.titulo)}, foto ${i+1}" loading="lazy" referrerpolicy="no-referrer" onerror="imgErr(this)">`
+  ? `<img class="${cls}${/^https?:/.test(p.fotos[i]) ? " rem" : ""}" src="${esc(p.fotos[i])}" alt="${esc(p.titulo)}, foto ${i+1}" loading="lazy" referrerpolicy="no-referrer" onerror="imgErr(this)" onload="imgFit(this)">`
   : `<span class="ph">${ICONOS[p.tipo] || ICONOS.casa}</span>`;
 
 const esVendido = p => /vendid/i.test(p.estado || "");
