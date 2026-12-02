@@ -296,18 +296,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
 .filtros2 select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 .92rem var(--body)}
 .f-res{display:flex;gap:12px;align-items:center;flex:1 1 180px;justify-content:flex-end;min-height:38px;font:500 .85rem var(--body);color:var(--muted)}
 .f-res button{border:0;background:none;color:var(--accent);font:600 .88rem var(--body);cursor:pointer;text-decoration:underline;padding:0}
-.vender-box{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:clamp(24px,4vw,48px);border-radius:12px;background:var(--accent);color:#fff}
-.vender-box .eyebrow{color:rgba(255,255,255,.75)}
-.vender-box h2{color:#fff;margin:8px 0 14px;font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.15}
-.vender-box h2 em{color:#fff;font-style:italic;opacity:.9}
-.vender-box .lead{color:rgba(255,255,255,.88)}
-.vender-box .btn-ghost{color:#fff;border-color:rgba(255,255,255,.6)}
-.vender-pasos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:14px}
-.vender-pasos li{counter-increment:p;display:grid;grid-template-columns:36px 1fr;gap:2px 12px;padding:14px 16px;background:rgba(255,255,255,.1);border-radius:8px}
-.vender-pasos li::before{content:counter(p);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;font:700 .95rem var(--body)}
-.vender-pasos b{font-weight:700}
-.vender-pasos span{font-size:.92rem;color:rgba(255,255,255,.85)}
-@media (max-width:860px){.vender-box{grid-template-columns:1fr;gap:24px}}
+.vender-pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.vender-pasos li{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:24px 22px;min-width:0}
+.vender-pasos h3{font-size:1.15rem;margin:0 0 8px}
+.vender-pasos p{margin:0;color:var(--muted);font-size:.96rem}
+.vender-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+@media (max-width:960px){.vender-pasos{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.vender-pasos{grid-template-columns:1fr}.vender-ctas .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -530,22 +525,19 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
 
   <section id="vender" class="vender">
     <div class="wrap">
-      <div class="vender-box">
-        <div class="vender-txt">
-          <div class="eyebrow">Propietarios</div>
-          <h2>¿Querés vender o alquilar <em>tu propiedad?</em></h2>
-          <p class="lead">Te la tasamos con un profesional matriculado, la publicamos con fotos, ficha PDF y link propio, y la mostramos a nuestra cartera de clientes. Vos solo coordinás con nosotros.</p>
-          <div class="ctas">
-            <a class="btn btn-brass" id="btn-vender" href="#contacto" target="_blank" rel="noopener">Quiero vender</a>
-            <a class="btn btn-ghost" id="btn-alquilar" href="#contacto" target="_blank" rel="noopener">Quiero alquilar mi propiedad</a>
-          </div>
-        </div>
-        <ol class="vender-pasos">
-          <li><b>Tasación profesional</b><span>Valor de mercado real, con datos de la zona y respaldo de un Martillero matriculado (CPI 8518).</span></li>
-          <li><b>Publicación completa</b><span>Fotos, ficha PDF con QR, link para compartir, catálogo, portales y redes de GLEF.</span></li>
-          <li><b>Visitas y negociación</b><span>Filtramos interesados, coordinamos visitas y negociamos por vos.</span></li>
-          <li><b>Cierre y contrato</b><span>Boleto, escritura o contrato de alquiler. Si alquilás, también podemos administrarlo.</span></li>
-        </ol>
+      <div class="sec-head">
+        <div><div class="eyebrow">Propietarios</div><h2>¿Querés vender o alquilar tu propiedad?</h2></div>
+        <p class="merc-act">Nos ocupamos de todo: tasación, publicación, visitas y contrato.</p>
+      </div>
+      <ol class="vender-pasos">
+        <li><span class="serv-n">Paso 1</span><h3>Tasación profesional</h3><p>Valor de mercado real, con datos de la zona y respaldo de un Martillero matriculado (CPI 8518).</p></li>
+        <li><span class="serv-n">Paso 2</span><h3>Publicación completa</h3><p>Fotos, ficha PDF con QR, link para compartir, catálogo, portales y redes de GLEF.</p></li>
+        <li><span class="serv-n">Paso 3</span><h3>Visitas y negociación</h3><p>Filtramos interesados, coordinamos las visitas y negociamos por vos.</p></li>
+        <li><span class="serv-n">Paso 4</span><h3>Cierre y contrato</h3><p>Boleto, escritura o contrato de alquiler. Si alquilás, también podemos administrarlo.</p></li>
+      </ol>
+      <div class="vender-ctas">
+        <a class="btn btn-solid" id="btn-vender" href="#contacto" target="_blank" rel="noopener">Quiero vender</a>
+        <a class="btn btn-solid" id="btn-alquilar" href="#contacto" target="_blank" rel="noopener">Quiero alquilar mi propiedad</a>
       </div>
     </div>
   </section>
