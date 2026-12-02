@@ -290,6 +290,24 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
 .foto.alto::before,.gal-main.alto::before{content:"";position:absolute;inset:-24px;background:var(--bg-img) center/cover no-repeat;filter:blur(20px) brightness(.75)}
 .foto.alto img,.gal-main.alto img{position:relative;z-index:1;object-fit:contain!important}
 .foto .estado,.foto .nfotos,.foto .sello{z-index:2}
+.filtros2{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:-8px 0 24px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.filtros2 label{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;min-width:0}
+.filtros2 label span{font:500 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.filtros2 select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 .92rem var(--body)}
+.f-res{display:flex;gap:12px;align-items:center;flex:1 1 180px;justify-content:flex-end;min-height:38px;font:500 .85rem var(--body);color:var(--muted)}
+.f-res button{border:0;background:none;color:var(--accent);font:600 .88rem var(--body);cursor:pointer;text-decoration:underline;padding:0}
+.vender-box{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:clamp(24px,4vw,48px);border-radius:12px;background:var(--accent);color:#fff}
+.vender-box .eyebrow{color:rgba(255,255,255,.75)}
+.vender-box h2{color:#fff;margin:8px 0 14px;font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.15}
+.vender-box h2 em{color:#fff;font-style:italic;opacity:.9}
+.vender-box .lead{color:rgba(255,255,255,.88)}
+.vender-box .btn-ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+.vender-pasos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:14px}
+.vender-pasos li{counter-increment:p;display:grid;grid-template-columns:36px 1fr;gap:2px 12px;padding:14px 16px;background:rgba(255,255,255,.1);border-radius:8px}
+.vender-pasos li::before{content:counter(p);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;font:700 .95rem var(--body)}
+.vender-pasos b{font-weight:700}
+.vender-pasos span{font-size:.92rem;color:rgba(255,255,255,.85)}
+@media (max-width:860px){.vender-box{grid-template-columns:1fr;gap:24px}}
 </style>
 </head>
 <body>
@@ -304,6 +322,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
       <a class="hide-sm" id="nav-vend" href="#vendidos" hidden>Vendidos</a>
       <a class="hide-sm" href="#mercado">Mercado</a>
       <a class="hide-sm" href="#calculadora">Calculadora</a>
+      <a class="hide-sm" href="#vender">Vendé tu propiedad</a>
       <a class="hide-sm" href="#nosotros">Nosotros</a>
       <a class="btn btn-brass" href="#contacto">Contacto</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mob-menu"><span></span><span></span><span></span></button>
@@ -315,6 +334,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
     <a href="#vendidos" id="mob-vend" hidden>Vendidos</a>
     <a href="#mercado">Mercado</a>
     <a href="#calculadora">Calculadora</a>
+    <a href="#vender">Vendé o alquilá tu propiedad</a>
     <a href="#nosotros">Nosotros</a>
     <a href="#contacto">Contacto</a>
     <a href="catalogo.pdf" download>Descargar catálogo PDF</a>
@@ -484,6 +504,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
         </div>
         </div>
       </div>
+      <div class="filtros2" id="filtros2">
+        <label><span>Tipo</span><select id="f-tipo"><option value="">Todos</option><option value="casa">Casa</option><option value="duplex">Dúplex</option><option value="depto">Departamento</option><option value="lote">Lote</option><option value="oficina">Local u oficina</option></select></label>
+        <label><span>Zona</span><select id="f-zona"><option value="">Todas</option></select></label>
+        <label><span>Precio hasta</span><select id="f-precio"><option value="">Sin límite</option>
+          <optgroup label="Venta (USD)"><option value="USD:50000">USD 50.000</option><option value="USD:75000">USD 75.000</option><option value="USD:100000">USD 100.000</option><option value="USD:150000">USD 150.000</option><option value="USD:200000">USD 200.000</option></optgroup>
+          <optgroup label="Alquiler (por mes)"><option value="ARS:500000">$500.000</option><option value="ARS:750000">$750.000</option><option value="ARS:1000000">$1.000.000</option><option value="ARS:1500000">$1.500.000</option><option value="ARS:3000000">$3.000.000</option></optgroup>
+        </select></label>
+        <label><span>Dormitorios</span><select id="f-dorm"><option value="">Todos</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></label>
+        <div class="f-res"><span id="f-n"></span><button type="button" id="f-limpiar" hidden>Limpiar filtros</button></div>
+      </div>
       <div class="grid" id="grid"></div>
     </div>
   </section>
@@ -495,6 +525,28 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
         <p class="merc-act">Algunas de las propiedades que ya vendimos. ¿Querés vender la tuya? Te asesoramos sin compromiso.</p>
       </div>
       <div class="vend-grid" id="vend-grid"></div>
+    </div>
+  </section>
+
+  <section id="vender" class="vender">
+    <div class="wrap">
+      <div class="vender-box">
+        <div class="vender-txt">
+          <div class="eyebrow">Propietarios</div>
+          <h2>¿Querés vender o alquilar <em>tu propiedad?</em></h2>
+          <p class="lead">Te la tasamos con un profesional matriculado, la publicamos con fotos, ficha PDF y link propio, y la mostramos a nuestra cartera de clientes. Vos solo coordinás con nosotros.</p>
+          <div class="ctas">
+            <a class="btn btn-brass" id="btn-vender" href="#contacto" target="_blank" rel="noopener">Quiero vender</a>
+            <a class="btn btn-ghost" id="btn-alquilar" href="#contacto" target="_blank" rel="noopener">Quiero alquilar mi propiedad</a>
+          </div>
+        </div>
+        <ol class="vender-pasos">
+          <li><b>Tasación profesional</b><span>Valor de mercado real, con datos de la zona y respaldo de un Martillero matriculado (CPI 8518).</span></li>
+          <li><b>Publicación completa</b><span>Fotos, ficha PDF con QR, link para compartir, catálogo, portales y redes de GLEF.</span></li>
+          <li><b>Visitas y negociación</b><span>Filtramos interesados, coordinamos visitas y negociamos por vos.</span></li>
+          <li><b>Cierre y contrato</b><span>Boleto, escritura o contrato de alquiler. Si alquilás, también podemos administrarlo.</span></li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -1760,10 +1812,41 @@ const foto = (p, i, cls="") => p.fotos && p.fotos[i]
   : `<span class="ph">${ICONOS[p.tipo] || ICONOS.casa}</span>`;
 
 const esVendido = p => /vendid/i.test(p.estado || "");
+const ZONAS_CONOCIDAS = ["Nueva Córdoba","General Paz","Alta Córdoba","Güemes","Cofico","Crisol Norte","Jardines del Jockey","Manantiales","Docta","Unquillo","Villa Allende","Valle del Sol","Amboy","Lago Azul"];
+const zonaDe = p => {
+  const z = p.zona || "", t = (p.titulo || "") + " " + z;
+  const k = ZONAS_CONOCIDAS.find(n => t.toLowerCase().includes(n.toLowerCase()));
+  if(k) return k === "Amboy" || k === "Lago Azul" ? "Calamuchita" : k;
+  const partes = z.split(",").map(x => x.trim()).filter(x => x && !/^c[oó]rdoba$/i.test(x) && !/\d/.test(x));
+  return partes[partes.length - 1] || "Otras";
+};
+const precioDe = p => {
+  const t = p.precio || ""; const m = t.replace(/\./g,"").match(/(\d+)/);
+  if(!m) return null;
+  return { mon: /USD|U\$S/i.test(t) ? "USD" : "ARS", val: +m[1] };
+};
+const dormDe = p => { const m = (p.specs || []).join(" ").match(/(\d+)\s*dorm/i); return m ? +m[1] : null; };
+let FILTRO_OP = "Todas";
+function filtrosExtra(){
+  return { tipo: document.getElementById("f-tipo").value, zona: document.getElementById("f-zona").value,
+           precio: document.getElementById("f-precio").value, dorm: document.getElementById("f-dorm").value };
+}
+function pasaFiltros(p, f){
+  if(f.tipo && p.tipo !== f.tipo) return false;
+  if(f.zona && zonaDe(p) !== f.zona) return false;
+  if(f.precio){ const [mon, max] = f.precio.split(":"); const pr = precioDe(p); if(!pr || pr.mon !== mon || pr.val > +max || p.operacion !== (mon === "USD" ? "Venta" : "Alquiler")) return false; }
+  if(f.dorm){ const d = dormDe(p); if(d === null || d < +f.dorm) return false; }
+  return true;
+}
 function render(filtro){
-  const lista = PROPIEDADES.filter(p => !esVendido(p)).filter(p => filtro === "Todas" || (filtro === "Lotes" ? p.tipo === "lote" : p.operacion === filtro));
+  if(filtro) FILTRO_OP = filtro; filtro = FILTRO_OP;
+  const f = filtrosExtra();
+  const activos = Object.values(f).some(Boolean);
+  const lista = PROPIEDADES.filter(p => !esVendido(p)).filter(p => filtro === "Todas" || (filtro === "Lotes" ? p.tipo === "lote" : p.operacion === filtro)).filter(p => pasaFiltros(p, f));
+  document.getElementById("f-n").textContent = lista.length === 1 ? "1 propiedad" : `${lista.length} propiedades`;
+  document.getElementById("f-limpiar").hidden = !activos;
   const grid = document.getElementById("grid");
-  if(!lista.length){ grid.innerHTML = '<p class="vacio">No hay propiedades en esta categoría por ahora.</p>'; return; }
+  if(!lista.length){ grid.innerHTML = '<p class="vacio">No hay propiedades con estos filtros por ahora. Escribinos por WhatsApp y te avisamos cuando entre algo así.</p>'; return; }
   grid.innerHTML = lista.map(p => `
     <article class="card" id="${esc(p.id)}">
       <button type="button" class="foto" data-tipo="${esc(p.tipo)}" data-open="${esc(p.id)}" aria-label="Ver ficha: ${esc(p.titulo)}">
@@ -1848,6 +1931,18 @@ document.getElementById("dato-tel").innerHTML = `<a href="tel:+${esc(CONFIG.tele
 document.getElementById("dato-mail").innerHTML = `<a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`;
 document.getElementById("wa-desarrollos").href = waLink("Hola, quiero consultar por la financiación y permutas en sus desarrollos propios.");
 document.getElementById("btn-tasacion").href = waLink("Hola, quiero pedir una tasación de una propiedad.");
+document.getElementById("btn-vender").href = waLink("Hola, quiero vender mi propiedad. Les paso los datos para que me la tasen:");
+document.getElementById("btn-alquilar").href = waLink("Hola, quiero poner en alquiler mi propiedad. Les paso los datos:");
+(function(){
+  const zs = [...new Set(PROPIEDADES.filter(p => !esVendido(p)).map(zonaDe))].sort((a,b) => a.localeCompare(b,"es"));
+  const sel = document.getElementById("f-zona");
+  zs.forEach(z => sel.insertAdjacentHTML("beforeend", `<option value="${esc(z)}">${esc(z)}</option>`));
+  ["f-tipo","f-zona","f-precio","f-dorm"].forEach(id => document.getElementById(id).addEventListener("change", () => render()));
+  document.getElementById("f-limpiar").addEventListener("click", () => {
+    ["f-tipo","f-zona","f-precio","f-dorm"].forEach(id => document.getElementById(id).value = "");
+    render();
+  });
+})();
 document.getElementById("wa-float").href = waLink("Hola, quiero hacer una consulta");
 
 const MOTIVOS = [
