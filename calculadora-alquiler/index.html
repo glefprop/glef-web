@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de aumento de alquiler: IPC, ICL y Casa Propia | GLEF</title>
+<meta name="description" content="Calculá cuánto aumenta tu alquiler con IPC, ICL, Casa Propia o porcentaje fijo. Gratis, con índices actualizados y el detalle de cada ajuste. Córdoba y todo el país.">
+<link rel="canonical" href="https://glefpropiedades.pages.dev/calculadora-alquiler/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="GLEF Desarrollos y Propiedades">
+<meta property="og:title" content="Calculadora de aumento de alquiler: IPC, ICL y Casa Propia | GLEF">
+<meta property="og:description" content="Calculá cuánto aumenta tu alquiler con IPC, ICL, Casa Propia o porcentaje fijo. Gratis, con índices actualizados y el detalle de cada ajuste. Córdoba y todo el país.">
+<meta property="og:url" content="https://glefpropiedades.pages.dev/calculadora-alquiler/">
+<meta property="og:image" content="https://glefpropiedades.pages.dev/obras/duplex-manantiales-1-portada.jpg">
+<link rel="icon" type="image/png" href="/logo-glef.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* GLEF rediseño: noche serrana + azul GLEF, sierras de Córdoba como firma visual */
+:root{
+  --brand:#024AAB; --brand-2:#2E6FD1; --noche:#0A1F44; --noche-2:#0F2A5A;
+  --cielo:#EEF3FA; --surface:#FFFFFF; --bg:#FFFFFF; --ink:#0F1B2E; --muted:#5A6781; --line:#DCE3EE;
+  --ambar:#F2A93B; --wa:#1F9E55; --chip:#EEF3FA;
+  --sierra:var(--brand); --sierra-ink:#fff; --accent:var(--brand); --cta:#fff; --cta-ink:var(--brand);
+  --display:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;
+  --serif:var(--display);
+  --body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --mono:var(--body);
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;color:inherit}
+h1{font-weight:700;letter-spacing:-.035em;line-height:1.02}
+h2{font-weight:700;letter-spacing:-.03em;line-height:1.06}
+h3{font-weight:600;letter-spacing:-.015em;line-height:1.2}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--brand-2);outline-offset:3px;border-radius:6px}
+.eyebrow{font-weight:600;font-size:.95rem;color:var(--brand);letter-spacing:0}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font:600 .98rem var(--body);text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.btn-brass{background:#fff;color:var(--brand)}
+.btn-brass:hover{background:var(--cielo)}
+.btn-solid{background:var(--brand);color:#fff}
+.btn-solid:hover{background:#013A88}
+.btn-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-line{background:transparent!important;color:var(--brand)!important;box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn-line:hover{box-shadow:inset 0 0 0 1.5px var(--brand)}
+
+/* cabecera */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--brand);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.brand{display:block;line-height:0}
+.brand img{height:42px;width:auto}
+@media (max-width:420px){.brand img{height:34px}}
+nav.links{display:flex;gap:4px;align-items:center;font-size:.96rem;font-weight:500}
+nav.links a:not(.btn){text-decoration:none;padding:8px 12px;border-radius:999px;color:rgba(255,255,255,.88)}
+nav.links a:not(.btn):hover{background:rgba(255,255,255,.12);color:#fff}
+nav.links .btn{margin-left:8px;padding:10px 20px}
+.menu-btn{display:none;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.menu-btn span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-menu{position:absolute;left:0;right:0;top:100%;background:var(--noche);box-shadow:0 20px 40px rgba(5,15,35,.35);padding:8px max(20px,env(safe-area-inset-right,0px)) 18px max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+.mob-menu[hidden]{display:none!important}
+.mob-menu a{color:#fff;text-decoration:none;font:600 1.2rem var(--display);letter-spacing:-.01em;padding:14px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+.mob-menu a:last-child{border-bottom:0;font:500 1rem var(--body);color:var(--ambar)}
+@media (prefers-reduced-motion:reduce){.menu-btn span{transition:none}}
+@media (max-width:1060px){nav.links a.hide-sm{display:none}.menu-btn{display:flex}nav.links .btn-brass{display:none}}
+@media (min-width:1061px){.mob-menu{display:none!important}}
+
+/* hero */
+.hero{position:relative;background:var(--noche);color:#fff;overflow:hidden;isolation:isolate}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:56px;padding-block:72px clamp(190px,24vw,330px);align-items:start}
+.hero .eyebrow{color:var(--ambar)}
+.hero h1{font-size:clamp(2.4rem,4.6vw,3.9rem);margin-top:16px;max-width:17ch}
+.hero h1 em{font-style:normal;color:inherit}
+.hero p.lead{max-width:36rem;font-size:1.18rem;line-height:1.55;color:rgba(255,255,255,.78);margin:24px 0 32px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero :focus-visible,.top :focus-visible{outline-color:#fff}
+.hero-datos{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14);font-size:.95rem;color:rgba(255,255,255,.7)}
+.hero-datos b{display:block;font:700 1.9rem/1.1 var(--display);letter-spacing:-.02em;color:#fff}
+.sierras{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(150px,22vw,300px);z-index:1;display:block}
+.sierras path{vector-effect:non-scaling-stroke}
+.sierras .r1{fill:#12306A}.sierras .r2{fill:#0C3B8C}.sierras .r3{fill:var(--brand)}.sierras .r4{fill:#fff}
+.sierras .linea{fill:none;stroke:var(--ambar);stroke-width:2;stroke-linecap:round;stroke-dasharray:3000;stroke-dashoffset:3000;animation:trazo 2.6s .3s ease-out forwards}
+@keyframes trazo{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.sierras .linea{animation:none;stroke-dashoffset:0}}
+.obras{min-width:0;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-lg);padding:18px;backdrop-filter:blur(6px)}
+.obras-hd{display:flex;justify-content:space-between;align-items:baseline;font:600 1.05rem var(--display);padding:4px 4px 2px}
+.obras-hd span:last-child{font:500 .9rem var(--body);color:var(--ambar)}
+#obras-list{display:grid;gap:10px}
+.obra{display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center;text-align:left;width:100%;padding:8px;border:0;border-radius:var(--r-md);background:rgba(255,255,255,.05);color:#fff;font:inherit;cursor:pointer;transition:background-color .15s}
+.obra:hover{background:rgba(255,255,255,.12)}
+.obra .th{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.08)}
+.obra .th img{width:100%;height:100%;object-fit:cover;display:block}
+.obra b{display:block;font:600 1.04rem/1.25 var(--display)}
+.obra small{display:block;color:rgba(255,255,255,.7);font-size:.9rem;margin-top:3px}
+.obra .tag{display:inline-block;margin-top:8px;font:600 .78rem var(--body);padding:3px 10px;border-radius:999px;background:var(--ambar);color:var(--noche)}
+@media (max-width:420px){.obra{grid-template-columns:100px 1fr;gap:12px}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px;padding-block:48px 170px}}
+
+/* secciones */
+section{padding-block:96px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px 40px;flex-wrap:wrap;margin-bottom:40px}
+.sec-head h2,.nos-grid h2{font-size:clamp(2rem,4.2vw,3.2rem);margin-top:6px}
+.merc-act{margin:0;color:var(--muted);font-size:1rem;max-width:28rem}
+@media (max-width:640px){section{padding-block:64px}}
+
+/* propiedades */
+#propiedades{background:#fff;padding-top:56px}
+.sec-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn-cat{padding:11px 18px}
+.filtros{display:inline-flex;gap:4px;flex-wrap:wrap;padding:5px;background:var(--cielo);border-radius:999px}
+.filtros button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:9px 18px;font:600 .94rem var(--body);cursor:pointer}
+.filtros button:hover{color:var(--ink)}
+.filtros button[aria-pressed="true"]{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(10,31,68,.14)}
+.filtros2{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:0 0 36px;padding:0 0 22px;border-bottom:1px solid var(--line)}
+.filtros2 label{display:flex;flex-direction:column;gap:6px;flex:1 1 160px;min-width:0;font-size:.88rem;font-weight:600;color:var(--muted)}
+.filtros2 label span{font:inherit;letter-spacing:0;text-transform:none;color:inherit}
+.filtros2 select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 .96rem var(--body)}
+.filtros2 select:hover{border-color:#B9C6DB}
+.f-res{display:flex;gap:14px;align-items:center;flex:1 1 180px;justify-content:flex-end;min-height:44px;font:600 .95rem var(--body);color:var(--ink)}
+.f-res button{border:0;background:none;color:var(--brand);font:600 .92rem var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:44px 28px}
+.card{display:flex;flex-direction:column;min-width:0;background:transparent}
+.card .foto{position:relative;aspect-ratio:4/3;border:0;padding:0;width:100%;border-radius:var(--r-lg);overflow:hidden;background:var(--cielo);display:grid;place-items:center;cursor:pointer;color:inherit;font:inherit}
+.card .foto img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.card .foto:hover img{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.card .foto img{transition:none}}
+.badge{position:absolute;top:14px;left:14px;font:600 .82rem var(--body);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink)}
+.badge.alq{background:var(--brand);color:#fff}
+.estado{position:absolute;top:14px;right:14px;font:600 .82rem var(--body);padding:6px 12px;border-radius:999px;background:rgba(10,31,68,.78);color:#fff;backdrop-filter:blur(4px)}
+.estado.senado{background:#C2412D;color:#fff}
+.nfotos{position:absolute;bottom:14px;right:14px;font:600 .8rem var(--body);padding:5px 11px;border-radius:999px;background:rgba(10,31,68,.72);color:#fff}
+.card .body{padding:18px 4px 0;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:1.32rem}
+.zona{color:var(--muted);font-size:.96rem;margin-top:-4px}
+.precio{font:700 1.65rem/1.15 var(--display);letter-spacing:-.02em;color:var(--brand);font-variant-numeric:tabular-nums}
+.precio small{display:block;font:500 .9rem/1.4 var(--body);letter-spacing:0;color:var(--muted);margin-top:4px}
+.specs{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.specs li{font:500 .86rem var(--body);padding:5px 11px;border-radius:999px;background:var(--cielo);color:var(--ink)}
+.extras{margin:0;padding-left:20px;color:var(--muted);font-size:.96rem}
+.nota{font-size:.94rem;font-weight:600;color:#9A5B00;background:#FEF3E0;padding:8px 12px;border-radius:var(--r-sm)}
+.card .body > .acciones{margin-top:auto;padding-top:8px}
+.card .acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card .acciones .btn{width:100%;padding:12px 14px}
+.card .acciones .btn:not(.btn-line){background:var(--brand);color:#fff}
+.card .acciones .btn:not(.btn-line):hover{background:#013A88}
+.vacio{color:var(--muted);padding:32px 0;font-size:1.05rem}
+.ph{display:grid;place-items:center;width:100%;height:100%}
+.ph svg{width:56%;height:auto;color:#9FB1CC}
+.card .foto svg{width:56%;height:auto;color:#9FB1CC}
+
+/* servicios */
+#servicios{background:var(--cielo)}
+.servicios{display:grid;grid-template-columns:repeat(2,1fr);gap:0;background:#fff;border-radius:var(--r-lg);overflow:hidden}
+.serv{padding:36px 36px 40px;min-width:0;border-bottom:1px solid var(--line)}
+.serv:nth-child(odd):not(.serv-dest){border-right:1px solid var(--line)}
+.serv-n{font:600 .95rem var(--body);color:var(--brand);margin-bottom:8px;letter-spacing:0;text-transform:none}
+.serv h3{font-size:1.45rem;margin-bottom:18px;max-width:22ch}
+.serv ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.serv li{position:relative;padding-left:26px;color:var(--muted);font-size:1rem}
+.serv li::before{content:"";position:absolute;left:0;top:.42em;width:14px;height:14px;border-radius:50%;background:var(--cielo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23024AAB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.serv-dest{grid-column:1/-1;background:var(--noche);color:#fff;border:0;display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+.serv-dest .serv-n{color:var(--ambar)}
+.serv-dest h3{font-size:clamp(1.7rem,3.2vw,2.4rem);max-width:none;margin-bottom:10px}
+.serv-dest p{margin:0;max-width:38rem;color:rgba(255,255,255,.78)}
+.serv-ctas{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:760px){.servicios{grid-template-columns:1fr}.serv:nth-child(odd):not(.serv-dest){border-right:0}.serv{padding:28px 24px}}
+
+/* vendidos */
+.vendidos{padding-block:96px 40px}
+.vend-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);gap:20px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory}
+.vend{display:flex;flex-direction:column;gap:12px;border:0;background:transparent;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;min-width:0;scroll-snap-align:start}
+.vend .foto{position:relative;aspect-ratio:4/3;border-radius:var(--r-md);background:var(--cielo);overflow:hidden;display:block}
+.vend .foto img{width:100%;height:100%;object-fit:cover;filter:saturate(.75)}
+.vend .sello{position:absolute;top:12px;left:12px;font:700 .82rem var(--body);padding:6px 12px;border-radius:999px;background:#C2412D;color:#fff}
+.vend .txt{display:grid;gap:2px;padding:0 2px}
+.vend b{font:600 1.06rem/1.25 var(--display)}
+.vend small{color:var(--muted);font-size:.9rem}
+
+/* vender */
+.vender{padding-top:56px}
+.vender-pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;position:relative;counter-reset:paso}
+.vender-pasos::before{content:"";position:absolute;left:22px;right:22px;top:22px;height:2px;background:var(--line)}
+.vender-pasos li{position:relative;min-width:0;counter-increment:paso;padding-top:66px}
+.vender-pasos li::before{content:counter(paso);position:absolute;top:0;left:0;width:46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 1.15rem var(--display);box-shadow:0 0 0 6px #fff}
+.vender-pasos .serv-n{display:none}
+.vender-pasos h3{font-size:1.25rem;margin:0 0 8px}
+.vender-pasos p{margin:0;color:var(--muted);font-size:.98rem}
+.vender-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+@media (max-width:960px){.vender-pasos{grid-template-columns:1fr 1fr}.vender-pasos::before{display:none}}
+@media (max-width:560px){.vender-pasos{grid-template-columns:1fr}.vender-pasos li{padding:0 0 0 64px;min-height:46px}.vender-ctas .btn{width:100%}}
+
+/* mercado */
+#mercado{background:var(--cielo)}
+.merc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.nota-m{display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:var(--r-md);padding:24px;min-width:0}
+.nota-m .cat{font:600 .88rem var(--body);color:var(--brand)}
+.nota-m .dato{font:700 2.6rem/1 var(--display);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.nota-m h3{font-size:1.12rem}
+.nota-m p{margin:0;color:var(--muted);font-size:.96rem}
+.nota-m .src{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.nota-m .src a{color:var(--brand)}
+
+/* calculadora */
+#calculadora{background:#fff}
+.calc{display:grid;grid-template-columns:.85fr 1.15fr;gap:36px;align-items:start}
+.calc-form{display:grid;gap:16px;min-width:0;background:var(--cielo);border-radius:var(--r-lg);padding:28px}
+.calc-form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.calc-form label{display:grid;gap:6px;font-size:.92rem;font-weight:600}
+.calc-form input,.calc-form select{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;width:100%}
+.calc-nota{margin:0;font-size:.88rem;color:var(--muted)}
+.calc-res{border:1.5px solid var(--line);border-radius:var(--r-lg);background:#fff;padding:28px;display:grid;gap:20px;min-width:0}
+.calc-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.calc-res .cat{font:600 .9rem var(--body);color:var(--muted)}
+.calc-big{font:700 clamp(2.1rem,4.6vw,3rem)/1.05 var(--display);letter-spacing:-.03em;color:var(--brand);font-variant-numeric:tabular-nums}
+.calc-big2{color:var(--ink)}
+.calc-next{font:600 1.1rem var(--display);margin-top:6px}
+.calc-res .btn{justify-self:start}
+.calc-ley{font-size:.9rem;color:var(--muted)}
+.calc-ley summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.calc-ley p{margin:8px 0 0}
+.calc-tabla{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:var(--r-sm)}
+.calc-tabla table{width:100%;border-collapse:collapse;font-size:.9rem}
+.calc-tabla th{position:sticky;top:0;background:var(--cielo);text-align:left;font:600 .82rem var(--body);padding:9px 10px;color:var(--muted)}
+.calc-tabla td{padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.calc-list{display:grid;gap:8px;max-height:440px;overflow-y:auto}
+.aj{border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.aj summary{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;list-style:none;font-variant-numeric:tabular-nums}
+.aj summary::-webkit-details-marker{display:none}
+.aj .n{font:600 .8rem var(--body);color:var(--muted)}
+.aj .f{font-size:.94rem}
+.aj .p{font-size:.92rem;color:var(--brand);font-weight:700;text-align:right}
+.aj .v{font:700 1rem var(--display);text-align:right;min-width:7.5em}
+.aj.pend summary{color:var(--muted);font-style:italic}
+.aj.hoy{border-color:var(--brand);background:var(--cielo)}
+.aj .det{overflow-x:auto;padding:0 14px 12px}
+.aj table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.aj th{text-align:left;font:600 .78rem var(--body);color:var(--muted);padding:6px;border-bottom:1px solid var(--line)}
+.aj td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.aj td.num,.aj th.num{text-align:right}
+@media (max-width:420px){.aj summary{grid-template-columns:1fr auto}.aj .n{display:none}.aj .p{grid-column:1}.aj .v{grid-row:1;grid-column:2}}
+@media (max-width:900px){.calc{grid-template-columns:1fr}}
+
+/* nosotros */
+.nosotros{background:var(--cielo)}
+.nos-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.nos-txt p{margin:0 0 28px;max-width:40rem;font-size:1.12rem;line-height:1.6}
+.cred{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0}
+.cred div{background:#fff;border-radius:var(--r-md);padding:18px;min-width:0}
+.cred dt{font:600 .88rem var(--body);color:var(--muted)}
+.cred dd{margin:6px 0 0;font:600 1.08rem/1.3 var(--display)}
+@media (max-width:760px){.nos-grid{grid-template-columns:1fr;gap:20px}.cred{grid-template-columns:1fr}}
+
+/* contacto */
+#contacto{background:var(--noche);color:#fff}
+#contacto .eyebrow{color:var(--ambar)}
+.contacto{display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;align-items:start}
+.contacto h2{font-size:clamp(2rem,4.2vw,3.2rem)!important}
+.datos > p{color:rgba(255,255,255,.8)}
+.datos p{margin:0 0 6px}
+.datos a{color:#fff;font-weight:600;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:4px}
+.datos .lbl{font:600 .9rem var(--body);color:rgba(255,255,255,.55);margin-top:20px;letter-spacing:0;text-transform:none}
+.wa-box{border-radius:var(--r-lg);background:#fff;color:var(--ink);padding:30px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.wa-box h3{font-size:1.5rem}
+.wa-box p{margin:0;color:var(--muted)}
+.wa-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wa-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;border:1.5px solid var(--line);border-radius:var(--r-md);text-decoration:none;font-weight:600;color:var(--ink);background:#fff;transition:border-color .15s,color .15s}
+.wa-opt:hover{border-color:var(--wa);color:var(--wa)}
+@media (max-width:540px){.wa-opts{grid-template-columns:1fr}}
+@media (max-width:860px){.contacto{grid-template-columns:1fr;gap:36px}}
+
+.wa-float{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:15;display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;padding:13px 20px 13px 15px;border-radius:999px;box-shadow:0 10px 28px rgba(10,31,68,.3)}
+.wa-float:hover{background:#178746}
+@media (max-width:540px){.wa-float span{display:none}.wa-float{padding:15px}}
+
+footer{background:#061430;color:rgba(255,255,255,.7);font-size:.92rem}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding-block:32px}
+footer img{height:34px;width:auto;display:block}
+.seo-list{max-width:1200px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) 32px max(20px,env(safe-area-inset-left,0px));font-size:.86rem;line-height:1.5;color:rgba(255,255,255,.55);display:flex;flex-wrap:wrap;gap:6px 18px}
+.seo-list b{color:rgba(255,255,255,.8);font-weight:600;flex-basis:100%;margin-top:8px}
+.seo-list br{display:none}
+.seo-list a{color:rgba(255,255,255,.7);text-decoration:none}
+.seo-list a:hover{color:#fff;text-decoration:underline}
+
+/* ficha */
+.dlg{width:min(1080px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:var(--r-lg);background:#fff;color:var(--ink);overflow:auto}
+.dlg::backdrop{background:rgba(6,20,48,.7);backdrop-filter:blur(3px)}
+.dlg-close{position:sticky;top:0;float:right;margin:14px;z-index:3;border:0;background:var(--cielo);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 .9rem var(--body);cursor:pointer}
+.dlg-body{display:grid;grid-template-columns:1.15fr 1fr;gap:32px;padding:24px}
+.gal{min-width:0}
+.gal-main{aspect-ratio:4/3;background:var(--cielo);border-radius:var(--r-md);overflow:hidden}
+.gal-main img{width:100%;height:100%;object-fit:cover}
+.gal-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.gal-thumbs button{aspect-ratio:4/3;padding:0;border:2.5px solid transparent;border-radius:10px;overflow:hidden;background:var(--cielo);cursor:pointer}
+.gal-thumbs button[aria-pressed="true"]{border-color:var(--brand)}
+.gal-thumbs img{width:100%;height:100%;object-fit:cover}
+.dlg-info{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dlg-info h2{font-size:clamp(1.6rem,3vw,2.3rem)}
+.dlg-info p{margin:0;color:#2B3650}
+.unid{overflow:auto;max-height:270px;border:1px solid var(--line);border-radius:var(--r-sm)}
+.unid table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.unid th{position:sticky;top:0;background:var(--cielo);text-align:left;font:600 .82rem var(--body);color:var(--muted);padding:8px 10px}
+.unid td{padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.unid .num{text-align:right}
+.unid td:first-child{white-space:normal;min-width:14rem}
+.dlg-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+@media (max-width:760px){.dlg-body{grid-template-columns:1fr;padding:16px}}
+
+.foto img.rem,.gal img.rem,.obra img.rem{filter:saturate(1.1) contrast(1.05) brightness(1.02)}
+.foto img,.gal-main img{object-position:center}
+.foto.alto,.gal-main.alto{position:relative;overflow:hidden}
+.foto.alto::before,.gal-main.alto::before{content:"";position:absolute;inset:-24px;background:var(--bg-img) center/cover no-repeat;filter:blur(20px) brightness(.75)}
+.foto.alto img,.gal-main.alto img{position:relative;z-index:1;object-fit:contain!important}
+.foto .estado,.foto .nfotos,.foto .sello,.foto .badge{z-index:2}
+label{display:grid;gap:6px;font-size:.9rem;font-weight:600}
+.card .foto > img,.vend .foto > img,.gal-main > img{position:absolute;inset:0;width:100%;height:100%}
+.gal-main{position:relative}
+.foto.alto > img,.gal-main.alto > img{z-index:1}
+
+.pag-hero{background:var(--noche);color:#fff;padding-block:56px 64px}
+.pag-hero .eyebrow{color:var(--ambar)}
+.pag-hero h1{font-size:clamp(2.1rem,4.6vw,3.4rem);margin-top:10px;max-width:22ch}
+.pag-hero p{max-width:44rem;color:rgba(255,255,255,.8);font-size:1.12rem;margin:18px 0 0}
+.migas{font-size:.9rem;color:rgba(255,255,255,.65);margin-bottom:18px}
+.migas a{color:rgba(255,255,255,.85);text-decoration:none}.migas a:hover{text-decoration:underline}
+.pag section{padding-block:56px}
+.notas{display:grid;gap:22px;max-width:820px}
+.nota-l{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:26px 28px}
+.nota-l .cat{font:600 .9rem var(--body);color:var(--brand)}
+.nota-l .dato{font:700 2.4rem/1 var(--display);letter-spacing:-.03em;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+.nota-l h2{font-size:clamp(1.3rem,2.4vw,1.6rem);margin-bottom:10px}
+.nota-l p{margin:0;color:#2B3650;max-width:68ch}
+.nota-l .src{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+.nota-l .src a{color:var(--brand)}
+.archivo{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:820px}
+.archivo a{display:block;padding:16px 20px;border:1.5px solid var(--line);border-radius:var(--r-md);text-decoration:none;background:#fff}
+.archivo a:hover{border-color:var(--brand)}
+.archivo b{display:block;font:600 1.08rem var(--display)}
+.archivo small{color:var(--muted);font-size:.92rem}
+.cta-box{max-width:820px;margin-top:36px;background:var(--cielo);border-radius:var(--r-lg);padding:26px 28px;display:flex;gap:18px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.cta-box p{margin:0;max-width:34rem}
+.cta-box b{display:block;font:600 1.2rem var(--display);margin-bottom:4px}
+.faq{max-width:820px;display:grid;gap:10px}
+.faq details{border:1.5px solid var(--line);border-radius:var(--r-md);background:#fff;padding:4px 20px}
+.faq summary{cursor:pointer;font:600 1.08rem var(--display);padding:14px 0}
+.faq p{margin:0 0 16px;color:#2B3650;max-width:68ch}
+.top .brand img{height:42px}
+.pag nav.links .btn-brass{display:inline-flex}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "RealEstateAgent", "@id": "https://glefpropiedades.pages.dev/#glef", "name": "GLEF Desarrollos y Propiedades", "url": "https://glefpropiedades.pages.dev/", "logo": "https://glefpropiedades.pages.dev/logo-glef.png", "telephone": "+54 9 351 308-3830", "address": {"@type": "PostalAddress", "addressLocality": "Córdoba", "addressRegion": "Córdoba", "addressCountry": "AR"}}, {"@type": "WebApplication", "name": "Calculadora de aumento de alquiler", "url": "https://glefpropiedades.pages.dev/calculadora-alquiler/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "provider": {"@id": "https://glefpropiedades.pages.dev/#glef"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo se calcula el aumento de alquiler por IPC?", "acceptedAnswer": {"@type": "Answer", "text": "Cada aumento aplica la inflación acumulada (IPC del INDEC) de los meses del período anterior. Por ejemplo, en un contrato que empezó en enero con ajuste trimestral, el aumento de abril usa el IPC de enero, febrero y marzo. La calculadora multiplica esos índices y te muestra el detalle mes por mes."}}, {"@type": "Question", "name": "¿Qué índice de ajuste corresponde a mi contrato?", "acceptedAnswer": {"@type": "Answer", "text": "Contratos de vivienda firmados entre el 1/7/2020 y el 17/10/2023: ajuste anual por ICL. Firmados entre el 18/10/2023 y el 28/12/2023: ajuste semestral por índice Casa Propia. Desde el 29/12/2023 (DNU 70/2023), y en contratos comerciales, las partes acuerdan libremente el índice y la frecuencia; lo más habitual hoy es IPC trimestral o cuatrimestral."}}, {"@type": "Question", "name": "¿Cómo funciona el ajuste por ICL?", "acceptedAnswer": {"@type": "Answer", "text": "Con ICL, el aumento es la variación del índice que publica el BCRA entre el inicio del período y la fecha del ajuste. En los contratos de la ley 27.551 el ajuste es anual."}}, {"@type": "Question", "name": "¿Cómo funciona el ajuste por Casa Propia?", "acceptedAnswer": {"@type": "Answer", "text": "Con Casa Propia, el aumento es el producto de los coeficientes mensuales del período, incluido el mes del ajuste. En los contratos de la ley 27.737 el ajuste es semestral."}}, {"@type": "Question", "name": "¿Y si mi contrato tiene un porcentaje fijo?", "acceptedAnswer": {"@type": "Answer", "text": "Elegí «Porcentaje fijo» e ingresá el porcentaje pactado: la calculadora lo aplica en cada ajuste."}}, {"@type": "Question", "name": "¿El resultado es oficial?", "acceptedAnswer": {"@type": "Answer", "text": "Es una estimación con los índices publicados (IPC del INDEC, ICL del BCRA y coeficiente Casa Propia). Para un cálculo exacto se toma lo que dice tu contrato. Si querés, revisamos tu caso o administramos tu alquiler."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://glefpropiedades.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Calculadora de alquiler", "item": "https://glefpropiedades.pages.dev/calculadora-alquiler/"}]}]}</script>
+</head>
+<body class="pag">
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"></a>
+  <nav class="links">
+    <a class="hide-sm" href="/#propiedades">Propiedades</a>
+    <a class="hide-sm" href="/mercado/">Mercado</a>
+    <a class="hide-sm" href="/calculadora-alquiler/">Calculadora</a>
+    <a class="hide-sm" href="/#vender">Vendé tu propiedad</a>
+    <a class="btn btn-brass" href="/#contacto">Contacto</a>
+  </nav>
+</div></header>
+<main>
+<div class="pag-hero"><div class="wrap">
+  <div class="migas"><a href="/">Inicio</a> › Calculadora de alquiler</div>
+  <div class="eyebrow">Herramienta gratuita</div>
+  <h1>Calculadora de aumento de alquiler</h1>
+  <p>Ingresá el monto inicial, el mes en que empezó el contrato y el índice de ajuste. Te mostramos cuánto pagás hoy, cuánto vas a pagar desde el próximo aumento y el cálculo de cada período con IPC, ICL, Casa Propia o porcentaje fijo.</p>
+</div></div>
+<section id="calculadora">
+    <div class="wrap">
+      
+      <div class="calc">
+        <form class="calc-form" id="calc-form">
+          <label for="c-monto">Alquiler inicial ($)<input id="c-monto" inputmode="numeric" value="600.000" autocomplete="off"></label>
+          <div class="row">
+            <label for="c-mes">Mes de inicio<select id="c-mes"></select></label>
+            <label for="c-anio">Año<select id="c-anio"></select></label>
+          </div>
+          <label for="c-indice">Índice de ajuste
+            <select id="c-indice">
+              <option value="ipc">IPC (INDEC)</option>
+              <option value="icl">ICL (BCRA)</option>
+              <option value="casa">Casa Propia</option>
+              <option value="fijo">Porcentaje fijo</option>
+            </select>
+          </label>
+          <div class="row">
+            <label for="c-per">Actualización cada
+              <select id="c-per"><option value="1">1 mes</option><option value="2">2 meses</option><option value="3" selected>3 meses</option><option value="4">4 meses</option><option value="5">5 meses</option><option value="6">6 meses</option><option value="7">7 meses</option><option value="8">8 meses</option><option value="9">9 meses</option><option value="10">10 meses</option><option value="11">11 meses</option><option value="12">12 meses</option></select>
+            </label>
+            <label for="c-pct" id="c-pct-wrap" hidden>Porcentaje por ajuste<input id="c-pct" inputmode="decimal" value="10"></label>
+          </div>
+          <p class="calc-nota"><span id="c-metodo"></span> Datos disponibles hasta <span id="c-ultimo"></span>.</p>
+          <details class="calc-ley"><summary>¿Qué índice corresponde a mi contrato?</summary><p>Contratos de vivienda firmados entre el 1/7/2020 y el 17/10/2023: ajuste anual por ICL. Firmados entre el 18/10/2023 y el 28/12/2023: ajuste semestral por índice Casa Propia. Desde el 29/12/2023 (DNU 70/2023), y en contratos comerciales, las partes acuerdan libremente el índice y la frecuencia; lo más habitual hoy es IPC trimestral o cuatrimestral.</p></details>
+        </form>
+        <div class="calc-res" aria-live="polite">
+          <div class="calc-top">
+            <div><div class="cat" id="c-hasta-lbl">Hasta</div><div class="calc-big" id="c-actual"></div></div>
+            <div><div class="cat" id="c-desde-lbl">Desde</div><div class="calc-big calc-big2" id="c-prox"></div></div>
+          </div>
+          <div class="calc-list" id="c-tabla"></div>
+          <a class="btn btn-solid" id="c-wa" href="#contacto" target="_blank" rel="noopener">Quiero que administren mi alquiler</a>
+        </div>
+      </div>
+    </div>
+  </section>
+<section style="background:var(--cielo)"><div class="wrap">
+<h2 style="font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:22px">Preguntas frecuentes sobre los aumentos de alquiler</h2>
+<div class="faq"><details><summary>¿Cómo se calcula el aumento de alquiler por IPC?</summary><p>Cada aumento aplica la inflación acumulada (IPC del INDEC) de los meses del período anterior. Por ejemplo, en un contrato que empezó en enero con ajuste trimestral, el aumento de abril usa el IPC de enero, febrero y marzo. La calculadora multiplica esos índices y te muestra el detalle mes por mes.</p></details><details><summary>¿Qué índice de ajuste corresponde a mi contrato?</summary><p>Contratos de vivienda firmados entre el 1/7/2020 y el 17/10/2023: ajuste anual por ICL. Firmados entre el 18/10/2023 y el 28/12/2023: ajuste semestral por índice Casa Propia. Desde el 29/12/2023 (DNU 70/2023), y en contratos comerciales, las partes acuerdan libremente el índice y la frecuencia; lo más habitual hoy es IPC trimestral o cuatrimestral.</p></details><details><summary>¿Cómo funciona el ajuste por ICL?</summary><p>Con ICL, el aumento es la variación del índice que publica el BCRA entre el inicio del período y la fecha del ajuste. En los contratos de la ley 27.551 el ajuste es anual.</p></details><details><summary>¿Cómo funciona el ajuste por Casa Propia?</summary><p>Con Casa Propia, el aumento es el producto de los coeficientes mensuales del período, incluido el mes del ajuste. En los contratos de la ley 27.737 el ajuste es semestral.</p></details><details><summary>¿Y si mi contrato tiene un porcentaje fijo?</summary><p>Elegí «Porcentaje fijo» e ingresá el porcentaje pactado: la calculadora lo aplica en cada ajuste.</p></details><details><summary>¿El resultado es oficial?</summary><p>Es una estimación con los índices publicados (IPC del INDEC, ICL del BCRA y coeficiente Casa Propia). Para un cálculo exacto se toma lo que dice tu contrato. Si querés, revisamos tu caso o administramos tu alquiler.</p></details></div>
+<div class="cta-box" style="background:#fff"><p><b>¿Tenés una propiedad para alquilar en Córdoba?</b>La publicamos, buscamos inquilino, hacemos el contrato y administramos los cobros y los aumentos por vos.</p>
+<a class="btn btn-solid" href="https://wa.me/5493513083830?text=Hola%2C%20quiero%20consultar%20por%20la%20administraci%C3%B3n%20de%20mi%20alquiler." target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
+<p style="margin-top:24px"><a href="/mercado/" style="color:var(--brand);font-weight:600">Noticias del mercado inmobiliario de Córdoba</a></p>
+</div></section>
+</main>
+<a class="wa-float" href="https://wa.me/5493513083830?text=Hola%2C%20quiero%20hacer%20una%20consulta" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span></a>
+<footer><div class="wrap"><img src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"><span>Lorenzo Ghione · Martillero Público y Corredor Inmobiliario · CPI N° 8518 · Córdoba, Argentina</span></div></footer>
+<script>
+const CONFIG = {
+  whatsapp: "5493513083830",          // sin + ni espacios
+  whatsappVisible: "+54 9 351 308-3830",
+  whatsapp2: "5493513083830",
+  whatsapp2Visible: "+54 9 351 308-3830",
+  telefono: "5493513083830",
+  telefonoVisible: "+54 9 351 308-3830",
+  email: "glefpropiedades@gmail.com"
+};
+const IPC = {"2022-12":1134.5875,"2023-01":1202.979,"2023-02":1282.7091,"2023-03":1381.1601,"2023-04":1497.2147,"2023-05":1613.5895,"2023-06":1709.6115,"2023-07":1818.0838,"2023-08":2044.2832,"2023-09":2304.9242,"2023-10":2496.273,"2023-11":2816.0628,"2023-12":3533.1922,"2024-01":4261.5324,"2024-02":4825.7881,"2024-03":5357.0929,"2024-04":5830.2271,"2024-05":6073.7,"2024-06":6351.7145,"2024-07":6607.7479,"2024-08":6883.4412,"2024-09":7122.2421,"2024-10":7313.9542,"2024-11":7491.4314,"2024-12":7694.0075,"2025-01":7864.1257,"2025-02":8052.9927,"2025-03":8353.3158,"2025-04":8585.6078,"2025-05":8714.4871,"2025-06":8855.5681,"2025-07":9023.973,"2025-08":9193.2441,"2025-09":9384.0922,"2025-10":9603.8623,"2025-11":9841.3581,"2025-12":10121.3715,"2026-01":10413.0309,"2026-02":10714.6255,"2026-03":11077.0608,"2026-04":11363.0904,"2026-05":11607.3937,"2026-06":11826.4103,"2026-07":12076.3937,"2026-08":12276.766,"2026-09":12514.151};
+const ICL = {"2020-07":1,"2020-08":1.01,"2020-09":1.02,"2020-10":1.05,"2020-11":1.07,"2020-12":1.09,"2021-01":1.13,"2021-02":1.17,"2021-03":1.2,"2021-04":1.23,"2021-05":1.28,"2021-06":1.34,"2021-07":1.41,"2021-08":1.46,"2021-09":1.5,"2021-10":1.56,"2021-11":1.6,"2021-12":1.65,"2022-01":1.72,"2022-02":1.77,"2022-03":1.82,"2022-04":1.89,"2022-05":1.97,"2022-06":2.09,"2022-07":2.23,"2022-08":2.35,"2022-09":2.47,"2022-10":2.61,"2022-11":2.77,"2022-12":2.93,"2023-01":3.12,"2023-02":3.29,"2023-03":3.45,"2023-04":3.64,"2023-05":3.86,"2023-06":4.18,"2023-07":4.55,"2023-08":4.92,"2023-09":5.26,"2023-10":5.62,"2023-11":6.08,"2023-12":6.69,"2024-01":7.41,"2024-02":8.13,"2024-03":9.16,"2024-04":10.8,"2024-05":12.39,"2024-06":13.95,"2024-07":15.67,"2024-08":17.1,"2024-09":18.05,"2024-10":18.99,"2024-11":19.89,"2024-12":20.65,"2025-01":21.54,"2025-02":22.31,"2025-03":22.84,"2025-04":23.42,"2025-05":24.19,"2025-06":25.2,"2025-07":26.03,"2025-08":26.62,"2025-09":27.14,"2025-10":27.75,"2025-11":28.31,"2025-12":28.77,"2026-01":29.39,"2026-02":30.03,"2026-03":30.58,"2026-04":31.22,"2026-05":32.13,"2026-06":33.27,"2026-07":34.24,"2026-08":35.01,"2026-09":35.74,"2026-10":36.54,"2026-11":37.21};
+const CASA = {"2023-03":1.049,"2023-04":1.0504,"2023-05":1.0505,"2023-06":1.0522,"2023-07":1.0557,"2023-08":1.0558,"2023-09":1.0571,"2023-10":1.0576,"2023-11":1.0628,"2023-12":1.0637,"2024-01":1.0689,"2024-02":1.0708,"2024-03":1.0727,"2024-04":1.0749,"2024-05":1.0859,"2024-06":1.092,"2024-07":1.0921,"2024-08":1.0939,"2024-09":1.0924,"2024-10":1.089,"2024-11":1.0858,"2024-12":1.082,"2025-01":1.0708,"2025-02":1.0719,"2025-03":1.0671,"2025-04":1.0622,"2025-05":1.0545,"2025-06":1.0491,"2025-07":1.044,"2025-08":1.0378,"2025-09":1.0328,"2025-10":1.0306,"2025-11":1.0281,"2025-12":1.0264,"2026-01":1.0244,"2026-02":1.0233,"2026-03":1.0229,"2026-04":1.0227,"2026-05":1.0229,"2026-06":1.023,"2026-07":1.0234,"2026-08":1.0239,"2026-09":1.0233,"2026-10":1.0233,"2026-11":1.0236};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const waLink = txt => CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}` : "#contacto";
+
+const waAdmin = txt => `https://wa.me/${CONFIG.whatsapp2}?text=${encodeURIComponent(txt)}`;
+/* ===== calculadora de alquileres ===== */
+(function(){
+  const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const $ = id => document.getElementById(id);
+  const key = (y,m) => y + "-" + String(m+1).padStart(2,"0");
+  const add = (y,m,n) => { const t = y*12 + m + n; return [Math.floor(t/12), ((t%12)+12)%12]; };
+  const fmt$ = n => "$ " + Math.round(n).toLocaleString("es-AR");
+  const mesTxt = (y,m) => MESES[m].slice(0,3) + " " + y;
+  const hoy = new Date();
+  const ultimoIPC = () => Object.keys(IPC).sort().pop();
+
+  const selM = $("c-mes"), selA = $("c-anio");
+  selM.innerHTML = MESES.map((n,i) => `<option value="${i}">${n[0].toUpperCase()+n.slice(1)}</option>`).join("");
+  for(let y = hoy.getFullYear(); y >= 2020; y--) selA.insertAdjacentHTML("beforeend", `<option value="${y}">${y}</option>`);
+  const [iy, im] = add(hoy.getFullYear(), hoy.getMonth(), -12);
+  selA.value = iy; selM.value = im;
+
+  function parseNum(v){ return parseFloat(String(v).replace(/\./g,"").replace(",", ".")) || 0; }
+
+  const pctTxt = f => ((f-1)*100).toFixed(2).replace(".",",") + " %";
+  function calc(){
+    const monto = parseNum($("c-monto").value);
+    const y0 = +selA.value, m0 = +selM.value, per = +$("c-per").value;
+    const tipo = $("c-indice").value, pct = parseNum($("c-pct").value) / 100;
+    $("c-pct-wrap").hidden = tipo !== "fijo";
+    const serie = tipo === "icl" ? ICL : tipo === "casa" ? CASA : IPC;
+    const [uy, um] = Object.keys(serie).sort().pop().split("-").map(Number);
+    $("c-ultimo").textContent = tipo === "fijo" ? "–" : MESES[um-1] + " " + uy;
+    $("c-metodo").textContent = {
+      ipc: "Con IPC, cada aumento aplica la inflación acumulada de los meses del período anterior: en un contrato de enero con ajuste trimestral, el aumento de abril usa el IPC de enero, febrero y marzo.",
+      icl: "Con ICL, el aumento es la variación del índice del BCRA entre el inicio del período y la fecha del ajuste. En los contratos de la ley 27.551 el ajuste es anual.",
+      casa: "Con Casa Propia, el aumento es el producto de los coeficientes mensuales del período, incluido el mes del ajuste. En los contratos de la ley 27.737 el ajuste es semestral.",
+      fijo: "Con porcentaje fijo, cada ajuste aplica el porcentaje que se pactó en el contrato."
+    }[tipo];
+    const hoyT = hoy.getFullYear()*12 + hoy.getMonth();
+    const etiqueta = per === 3 ? "Trim." : per === 4 ? "Cuat." : per === 6 ? "Sem." : per === 12 ? "Año" : "Per.";
+    const items = [{n: etiqueta + " 1", y:y0, m:m0, f:null, v:monto, det:null}];
+    let alq = monto;
+    for(let i = 1; i*per < 36; i++){
+      const [y,m] = add(y0, m0, i*per);
+      const t = y*12 + m;
+      if(t > hoyT + 14) break;
+      let factor = null, det = null;
+      if(tipo === "fijo"){ factor = 1 + pct; }
+      else if(tipo === "ipc"){
+        det = []; let ok = true;
+        const [by,bm] = add(y,m,-per-1); let base = IPC[key(by,bm)], prev = base;
+        if(!base) ok = false;
+        for(let k = per; k >= 1 && ok; k--){
+          const [my,mm] = add(y,m,-k); const v = IPC[key(my,mm)];
+          if(!v){ ok = false; break; }
+          det.push([my,mm,v,v/prev,v/base]); prev = v;
+        }
+        if(ok) factor = det[det.length-1][4];
+      }
+      else if(tipo === "icl"){
+        const [py,pm] = add(y,m,-per); const a = ICL[key(py,pm)], b = ICL[key(y,m)];
+        if(a && b){ factor = b/a; det = [[py,pm,a,null,null],[y,m,b,null,b/a]]; }
+      }
+      else if(tipo === "casa"){
+        det = []; let acc = 1, ok = true;
+        for(let k = per-1; k >= 0; k--){
+          const [my,mm] = add(y,m,-k); const c = CASA[key(my,mm)];
+          if(!c){ ok = false; break; }
+          acc *= c; det.push([my,mm,c,c,acc]);
+        }
+        if(ok) factor = acc;
+      }
+      if(factor === null){ items.push({n: etiqueta + " " + (i+1), y, m, f:null, v:null, det:null}); continue; }
+      alq *= factor;
+      items.push({n: etiqueta + " " + (i+1), y, m, f:factor, v:alq, det});
+    }
+    // vigente y próximo
+    let vig = items[0], prox = null;
+    for(const it of items){ const t = it.y*12+it.m; if(t <= hoyT) vig = it.v !== null ? it : vig; else if(!prox) prox = it; }
+    const [hy,hm] = prox ? add(prox.y,prox.m,-1) : [null,null];
+    $("c-hasta-lbl").textContent = prox ? "Hasta " + MESES[hm] + " " + hy : "Alquiler vigente";
+    $("c-actual").textContent = fmt$(vig.v);
+    $("c-desde-lbl").textContent = prox ? "Desde " + MESES[prox.m] + " " + prox.y : "Próximo ajuste";
+    $("c-prox").textContent = prox ? (prox.v !== null ? fmt$(prox.v) : "Pendiente") : "Fin del contrato";
+    $("c-tabla").innerHTML = items.map(it => {
+      const pend = it.v === null, esHoy = it === vig;
+      const dec = tipo === "ipc" ? 3 : tipo === "casa" ? 4 : 2;
+      const nom = tipo === "ipc" ? "Índice IPC" : tipo === "icl" ? "ICL (día 1)" : "Coeficiente";
+      const tabla = it.det ? `<div class="det"><table><thead><tr><th>Mes</th><th class="num">${nom}</th>${tipo === "icl" ? "" : `<th class="num">Mensual</th>`}<th class="num">Acumulado</th></tr></thead><tbody>${it.det.map(([dy,dm,v,mo,ac]) => `<tr><td>${mesTxt(dy,dm)}</td><td class="num">${v.toLocaleString("es-AR",{minimumFractionDigits:dec,maximumFractionDigits:dec})}</td>${tipo === "icl" ? "" : `<td class="num">${pctTxt(mo)}</td>`}<td class="num">${ac ? pctTxt(ac) : "–"}</td></tr>`).join("")}</tbody></table></div>` : "";
+      return `<details class="aj${pend ? " pend" : ""}${esHoy ? " hoy" : ""}"${it.det ? "" : " "}><summary><span class="n">${it.n}</span><span class="f">${mesTxt(it.y,it.m)}</span><span class="p">${it.f ? "+" + pctTxt(it.f) : pend ? "Falta índice" : "0 %"}</span><span class="v">${pend ? "–" : fmt$(it.v)}</span></summary>${tabla}</details>`;
+    }).join("");
+  }
+  $("c-indice").addEventListener("change", e => { const v = e.target.value; if(v === "icl") $("c-per").value = "12"; else if(v === "casa") $("c-per").value = "6"; else if(v === "ipc") $("c-per").value = "3"; calc(); });
+  $("calc-form").addEventListener("input", calc);
+  $("calc-form").addEventListener("submit", e => e.preventDefault());
+  $("c-monto").addEventListener("blur", e => { const n = parseNum(e.target.value); if(n) e.target.value = Math.round(n).toLocaleString("es-AR"); });
+  $("c-wa").href = waAdmin("Hola, quiero consultar por la administración de mi alquiler.");
+  calc();
+
+  // Si hay datos más nuevos en la API oficial, los suma
+  try{
+    fetch("https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&format=json&start_date=" + ultimoIPC() + "-01")
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { if(!j || !j.data) return; let n = 0; j.data.forEach(([d,v]) => { const k = d.slice(0,7); if(v && !IPC[k]){ IPC[k] = v; n++; } }); if(n) calc(); })
+      .catch(() => {});
+  }catch(_){}
+})();
+</script>
+</body>
+</html>

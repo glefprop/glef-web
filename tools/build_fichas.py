@@ -251,7 +251,7 @@ def seo_index(props):
     s = re.sub(r"<!--LD:INICIO-->.*?<!--LD:FIN-->", lambda m: "<!--LD:INICIO-->" + ld + "<!--LD:FIN-->", s, flags=re.S)
     links = "".join(f'<a href="p/{esc(p["id"])}/">{esc(p["titulo"])}</a>' for p in disp)
     vend = "".join(f'<a href="p/{esc(p["id"])}/">{esc(p["titulo"])}</a>' for p in props if vendido(p))
-    nav = ('<nav class="seo-list" aria-label="Todas las propiedades"><b>Propiedades disponibles:</b>' + links +
+    nav = ('<nav class="seo-list" aria-label="Todas las propiedades"><b>Herramientas y noticias:</b><a href="mercado/">Noticias del mercado inmobiliario de Córdoba</a><a href="calculadora-alquiler/">Calculadora de aumento de alquiler</a><b>Propiedades disponibles:</b>' + links +
            (('<br><b>Vendidas:</b>' + vend) if vend else "") + "</nav>")
     s = re.sub(r"<!--SEO:INICIO-->.*?<!--SEO:FIN-->", lambda m: "<!--SEO:INICIO-->" + nav + "<!--SEO:FIN-->", s, flags=re.S)
     open(path, "w", encoding="utf-8").write(s)
@@ -266,9 +266,9 @@ def seo_ficha(html_txt, p):
     html_txt = re.sub(r'<meta name="description" content="[^"]*">', lambda m: f'<meta name="description" content="{esc(meta_desc(p))}">', html_txt, count=1)
     return html_txt.replace("</head>", tag + "</head>", 1)
 
-def sitemap(props):
+def sitemap(props, extra=()):
     hoy = datetime.date.today().isoformat()
-    urls = [(SITE + "/", "1.0")] + [(ficha_url(p), "0.5" if vendido(p) else "0.8") for p in props]
+    urls = [(SITE + "/", "1.0")] + [(u, "0.9" if u.endswith(("/mercado/", "/calculadora-alquiler/")) else "0.6") for u in extra] + [(ficha_url(p), "0.5" if vendido(p) else "0.8") for p in props]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"  <url><loc>{u}</loc><lastmod>{hoy}</lastmod><priority>{pr}</priority></url>\n" for u, pr in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(xml)
@@ -421,7 +421,9 @@ def main():
     disponibles = [p for p in props if not vendido(p)]
     jobs.append((catalogo_html(disponibles), os.path.join(ROOT, "catalogo.pdf")))
     seo_index(props)
-    sitemap(props)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_paginas
+    sitemap(props, build_paginas.build_todo())
     asyncio.run(render_pdfs(jobs))
     print(f"{len(props)} fichas web y PDF, catálogo con {len(disponibles)} propiedades")
 

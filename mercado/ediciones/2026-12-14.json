@@ -1,0 +1,77 @@
+{
+ "fecha": "2026-12-14",
+ "notas": [
+  {
+   "cat": "Córdoba · Actividad",
+   "dato": "-3,6%",
+   "titulo": "Las escrituras repuntan en octubre pero siguen debajo de 2025",
+   "texto": "En octubre se firmaron 5.642 escrituras en la provincia, 589 más que en septiembre, una mejora mensual de 11,7%. Frente a octubre de 2025 hubo 211 actos menos, una caída de 3,6%, por lo que la recuperación del mes todavía no alcanza para igualar el año pasado.",
+   "fuente": "Colegio de Escribanos de Córdoba vía Perfil",
+   "fecha": "25 nov 2026",
+   "url": "https://www.perfil.com/cordoba/ventas-de-inmuebles-en-rojo-las-escrituras-cayeron-un-36-en-cordoba-asXee7S3dZn9"
+  },
+  {
+   "cat": "Córdoba Capital · Precios y renta",
+   "dato": "USD 1.559",
+   "titulo": "El m² en venta sube despacio y la renta bruta ronda el 7,8% anual",
+   "texto": "Según el índice de Zonaprop de octubre, el m² de los departamentos en venta en la ciudad promedia USD 1.559, con una suba de 1% en el mes y de 7,8% en lo que va de 2026. Un dos dormitorios de 70 m² se alquila en torno a $834.093 y uno de un dormitorio a $657.430, que avanzó 18% en el año contra una inflación de 25,8%. La rentabilidad bruta del alquiler llega a 7,84% anual, lo que equivale a recuperar la inversión en 12,8 años.",
+   "fuente": "Zonaprop vía Revista Mercado",
+   "fecha": "1 dic 2026",
+   "url": "https://mercado.com.ar/ladrillos-y-proyectos/cordoba-el-m2-en-venta-toco-us-1-559-y-el-alquiler-promedio-657-430"
+  },
+  {
+   "cat": "Córdoba · Alquileres",
+   "dato": "-35%",
+   "titulo": "Se firmaron muchos menos contratos de alquiler en octubre",
+   "texto": "Las operaciones de alquiler en Córdoba cayeron 35% en octubre contra el mismo mes de 2025, según el centro de estadísticas del Colegio Profesional de Inmobiliarios. Al mismo tiempo, alquilar un departamento ya demanda 35,5% de un sueldo promedio registrado, cuando lo habitual era entre 15% y 20%, y la renta bruta del propietario bajó a 5,2% anual desde 7,2% en 2024.",
+   "fuente": "Colegio Profesional de Inmobiliarios vía Cba24n",
+   "fecha": "16 nov 2026",
+   "url": "https://www.cba24n.com.ar/cordoba/alquileres-en-cordoba--caida-de-contratos-y-retiro-de-propiedades_a6afb726754c2d89a3c57a14e"
+  },
+  {
+   "cat": "Córdoba Capital · Locales",
+   "dato": "7,6%",
+   "titulo": "La vacancia comercial del Centro volvió a subir en noviembre",
+   "texto": "El relevamiento de noviembre detectó 412 locales vacíos sobre 5.423 monitoreados en el área central, una vacancia de 7,6%, con 14 vacantes más que en agosto aunque 105 menos que en marzo. Las galerías siguen siendo el punto débil, con 14,25% de locales libres contra 5,35% en el comercio a la calle.",
+   "fuente": "CPI Córdoba y CCA Consulting vía Perfil",
+   "fecha": "30 nov 2026",
+   "url": "https://www.perfil.com/cordoba/el-centro-de-cordoba-freno-su-recuperacion-comercial-la-vacancia-subio-en-noviembre-y-llego-al-760-a13HD9V0AAuw"
+  },
+  {
+   "cat": "Córdoba · Créditos",
+   "dato": "7,5% + UVA",
+   "titulo": "Bancor vuelve a ofrecer hipotecarios UVA a 15 y 20 años",
+   "texto": "El Banco de Córdoba lanzó créditos hipotecarios UVA con tasa fija de 7,5% anual para quienes cobran el sueldo en el banco y de 12% para el público general. Financia hasta 75% de la tasación en compras de viviendas nuevas o usadas de hasta 250.000 UVA, con un tope de 72.000 UVA por préstamo, cerca de $159 millones al valor del 25 de noviembre. El titular debe acreditar ingresos de al menos 4 salarios mínimos.",
+   "fuente": "Bancor vía Radio Estación",
+   "fecha": "25 nov 2026",
+   "url": "https://www.radioestacion.com.ar/bancor-lanzo-creditos-hipotecarios-en-uva-a-20-anos-con-tasas-desde-el-75-anual/"
+  },
+  {
+   "cat": "Argentina · Normativa",
+   "dato": "Ley 27.831",
+   "titulo": "Se promulgó la ley de propiedad privada con desalojos más rápidos",
+   "texto": "El Gobierno oficializó el 14 de diciembre la Ley 27.831 a través del Decreto 1495/2026, sancionada por el Congreso el 19 de noviembre. Los juicios de desalojo pasan a tramitar por vía sumarísima y, si se trata de alquileres de vivienda impagos, el propietario primero tiene que intimar al inquilino y darle como mínimo 10 días corridos para saldar la deuda. Además, el juez puede ordenar la entrega anticipada del inmueble si el reclamo parece verosímil, con caución juratoria.",
+   "fuente": "Boletín Oficial vía La Nación",
+   "fecha": "14 dic 2026",
+   "url": "https://www.lanacion.com.ar/politica/el-gobierno-promulgo-la-ley-de-inviolabilidad-de-la-propiedad-privada-nid14122026/"
+  },
+  {
+   "cat": "Argentina · Créditos",
+   "dato": "-9%",
+   "titulo": "Los hipotecarios bajaron en noviembre y el Gobierno suma fondos",
+   "texto": "Los bancos desembolsaron cerca de USD 260 millones en créditos hipotecarios en noviembre, 9% menos que en octubre y la primera baja mensual desde mayo. Para empujar la demanda, el BCRA ofreció el 10 de diciembre $250.000 millones del FGS en una cuarta licitación, 25% más que en cada una de las tres anteriores, y los préstamos que salgan de esos fondos no pueden superar UVA más 7,5% anual. Entre enero y octubre se dieron 23.942 hipotecarios, 38,9% menos que en el mismo lapso de 2025.",
+   "fuente": "BCRA y Tejido Urbano vía La Nación",
+   "fecha": "10 dic 2026",
+   "url": "https://www.lanacion.com.ar/propiedades/casas-y-departamentos/creditos-hipotecarios-el-gobierno-aumenta-los-fondos-de-la-anses-para-los-bancos-en-medio-de-una-nid10122026/"
+  },
+  {
+   "cat": "Argentina · Alquileres",
+   "dato": "5,91%",
+   "titulo": "Cuánto ajustan en diciembre los contratos por ICL o por IPC",
+   "texto": "Los alquileres firmados bajo la ley anterior al DNU 70/2023 que se actualizan por ICL suben en diciembre 5,91% si el ajuste es trimestral, 8,14% si es cuatrimestral y 12,50% si es semestral. Los contratos que pactaron actualización por IPC toman la inflación de octubre informada por el INDEC, de 2,2%, o el acumulado del período que hayan acordado las partes.",
+   "fuente": "BCRA e INDEC vía Cba24n",
+   "fecha": "30 nov 2026",
+   "url": "https://www.cba24n.com.ar/cordoba/uno-por-uno--todos-los-aumentos-que-llegan-en-diciembre-en-cordoba--alquileres--prepagas-y-servicios_a6b0d64957765eca386d788a4"
+  }
+ ]
+}
