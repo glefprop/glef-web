@@ -202,6 +202,78 @@ def web_page(p):
         wa=esc(wa_link("Hola, quiero consultar por: " + p["titulo"] + " " + ficha_url(p))), wa_vis=WA_VIS,
         id=esc(p["id"]), fotos_json=json.dumps(srcs, ensure_ascii=False))
 
+
+# ---------------------------------------------------------------- SEO (Google)
+INSTAGRAM = "https://www.instagram.com/glef.propiedades/"
+
+def agencia_ld():
+    return {"@type": "RealEstateAgent", "@id": SITE + "/#glef", "name": "GLEF Desarrollos y Propiedades",
+            "url": SITE + "/", "logo": SITE + "/logo-glef.png", "image": SITE + "/logo-glef.png",
+            "telephone": "+54 9 351 308-3830", "priceRange": "$$",
+            "address": {"@type": "PostalAddress", "addressLocality": "Córdoba", "addressRegion": "Córdoba", "addressCountry": "AR"},
+            "areaServed": [{"@type": "City", "name": "Córdoba"}, {"@type": "AdministrativeArea", "name": "Provincia de Córdoba"}],
+            "founder": {"@type": "Person", "name": "Lorenzo Ghione", "jobTitle": "Martillero Público y Corredor Inmobiliario (CPI 8518)"},
+            "sameAs": [INSTAGRAM]}
+
+def precio_num(p):
+    t = p.get("precio") or ""
+    m = re.search(r"(\d[\d.]*)", t.replace(".", ""))
+    if not m: return None, None
+    return float(m.group(1)), ("USD" if re.search(r"USD|U\$S", t) else "ARS")
+
+def listing_ld(p):
+    d = {"@type": "Offer", "name": p["titulo"], "url": ficha_url(p),
+         "description": " ".join(p.get("descripcion") or [])[:500],
+         "availability": "https://schema.org/SoldOut" if vendido(p) else "https://schema.org/InStock",
+         "businessFunction": "http://purl.org/goodrelations/v1#" + ("LeaseOut" if p.get("operacion") == "Alquiler" else "Sell"),
+         "seller": {"@id": SITE + "/#glef"},
+         "itemOffered": {"@type": "Place", "name": p["titulo"], "address": {"@type": "PostalAddress", "streetAddress": p.get("zona", ""), "addressRegion": "Córdoba", "addressCountry": "AR"}}}
+    fotos = [abs_url(f) for f in fotos_locales(p)][:6]
+    if fotos: d["image"] = fotos
+    val, mon = precio_num(p)
+    if val and not vendido(p): d["price"] = val; d["priceCurrency"] = mon
+    return d
+
+def meta_desc(p):
+    partes = [p["titulo"], p.get("zona", ""), p.get("precio", "") if not vendido(p) else "Vendido", resumen(p)]
+    t = ". ".join(x.strip().rstrip(".") for x in partes if x) + "."
+    return (t[:157] + "…") if len(t) > 160 else t
+
+def seo_index(props):
+    path = os.path.join(ROOT, "index.html")
+    s = open(path, encoding="utf-8").read()
+    disp = [p for p in props if not vendido(p)]
+    graph = {"@context": "https://schema.org", "@graph": [agencia_ld(),
+             {"@type": "WebSite", "@id": SITE + "/#web", "url": SITE + "/", "name": "GLEF Desarrollos y Propiedades", "inLanguage": "es-AR", "publisher": {"@id": SITE + "/#glef"}},
+             {"@type": "ItemList", "name": "Propiedades disponibles en Córdoba", "itemListElement": [
+                 {"@type": "ListItem", "position": i + 1, "url": ficha_url(p), "name": p["titulo"]} for i, p in enumerate(disp)]}]}
+    ld = '<script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    s = re.sub(r"<!--LD:INICIO-->.*?<!--LD:FIN-->", lambda m: "<!--LD:INICIO-->" + ld + "<!--LD:FIN-->", s, flags=re.S)
+    links = "".join(f'<a href="p/{esc(p["id"])}/">{esc(p["titulo"])}</a>' for p in disp)
+    vend = "".join(f'<a href="p/{esc(p["id"])}/">{esc(p["titulo"])}</a>' for p in props if vendido(p))
+    nav = ('<nav class="seo-list" aria-label="Todas las propiedades"><b>Propiedades disponibles:</b>' + links +
+           (('<br><b>Vendidas:</b>' + vend) if vend else "") + "</nav>")
+    s = re.sub(r"<!--SEO:INICIO-->.*?<!--SEO:FIN-->", lambda m: "<!--SEO:INICIO-->" + nav + "<!--SEO:FIN-->", s, flags=re.S)
+    open(path, "w", encoding="utf-8").write(s)
+
+def seo_ficha(html_txt, p):
+    ld = {"@context": "https://schema.org", "@graph": [agencia_ld(), listing_ld(p),
+          {"@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "Propiedades", "item": SITE + "/#propiedades"},
+              {"@type": "ListItem", "position": 2, "name": p["titulo"], "item": ficha_url(p)}]}]}
+    tag = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+    html_txt = html_txt.replace('<html lang="es">', '<html lang="es-AR">', 1)
+    html_txt = re.sub(r'<meta name="description" content="[^"]*">', lambda m: f'<meta name="description" content="{esc(meta_desc(p))}">', html_txt, count=1)
+    return html_txt.replace("</head>", tag + "</head>", 1)
+
+def sitemap(props):
+    hoy = datetime.date.today().isoformat()
+    urls = [(SITE + "/", "1.0")] + [(ficha_url(p), "0.5" if vendido(p) else "0.8") for p in props]
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"  <url><loc>{u}</loc><lastmod>{hoy}</lastmod><priority>{pr}</priority></url>\n" for u, pr in urls) + "</urlset>\n"
+    open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(xml)
+    open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+
 # ---------------------------------------------------------------- PDF
 def font_css():
     def ff(name, file, weight="100 900", style="normal"):
@@ -344,10 +416,12 @@ def main():
     jobs = []
     for p in props:
         os.makedirs(os.path.join(ROOT, "p", p["id"]))
-        open(os.path.join(ROOT, "p", p["id"], "index.html"), "w", encoding="utf-8").write(web_page(p))
+        open(os.path.join(ROOT, "p", p["id"], "index.html"), "w", encoding="utf-8").write(seo_ficha(web_page(p), p))
         jobs.append((pdf_doc(pdf_block(p), "Ficha de propiedad"), os.path.join(ROOT, "fichas", p["id"] + ".pdf")))
     disponibles = [p for p in props if not vendido(p)]
     jobs.append((catalogo_html(disponibles), os.path.join(ROOT, "catalogo.pdf")))
+    seo_index(props)
+    sitemap(props)
     asyncio.run(render_pdfs(jobs))
     print(f"{len(props)} fichas web y PDF, catálogo con {len(disponibles)} propiedades")
 
