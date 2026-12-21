@@ -1,0 +1,77 @@
+{
+ "fecha": "2026-12-21",
+ "notas": [
+  {
+   "cat": "Córdoba · Escrituras",
+   "dato": "-11,1%",
+   "titulo": "Córdoba: las escrituras bajaron 11,1% en noviembre y quedaron casi iguales a 2025",
+   "texto": "En noviembre se firmaron 5.013 escrituras en la provincia, sumando compraventas, hipotecas y donaciones, 629 menos que en octubre. Frente a noviembre de 2025 la diferencia es mínima, con apenas 9 actos menos y una baja de 0,2%, después de la caída interanual de 3,6% que había marcado octubre.",
+   "fuente": "Colegio de Escribanos de Córdoba",
+   "fecha": "18 dic 2026",
+   "url": "https://escribanos.org.ar/en-noviembre-se-registraron-5-013-escrituras-en-cordoba/"
+  },
+  {
+   "cat": "Córdoba Capital · Precios",
+   "dato": "+11,7%",
+   "titulo": "Córdoba: el m² de los departamentos en venta subió 11,7% en un año",
+   "texto": "Según el relevamiento de Mercado Libre y la Universidad de San Andrés, en noviembre el precio mediano del m² en dólares creció 11,7% interanual en departamentos y 12,7% en casas, con subas mensuales de 1,5% y 2,5%. Los alquileres de departamentos aumentaron 24,1% en pesos en el último año, por debajo de la inflación, mientras la oferta publicada creció 51,5% frente a noviembre de 2025.",
+   "fuente": "Mercado Libre y UdeSA vía Perfil",
+   "fecha": "9 dic 2026",
+   "url": "https://www.perfil.com/cordoba/mercado-inmobiliario-en-cordoba-la-oferta-de-alquileres-crecio-mas-del-50-y-las-propiedades-aumentaron-127-aj2s55M01d5X"
+  },
+  {
+   "cat": "Córdoba Capital · Precios y renta",
+   "dato": "USD 1.559",
+   "titulo": "El m² en venta sube despacio y la renta bruta ronda el 7,8% anual",
+   "texto": "Según el índice de Zonaprop de octubre, el m² de los departamentos en venta en la ciudad promedia USD 1.559, con una suba de 1% en el mes y de 7,8% en lo que va de 2026. Un dos dormitorios de 70 m² se alquila en torno a $834.093 y uno de un dormitorio a $657.430, que avanzó 18% en el año contra una inflación de 25,8%. La rentabilidad bruta del alquiler llega a 7,84% anual, lo que equivale a recuperar la inversión en 12,8 años.",
+   "fuente": "Zonaprop vía Revista Mercado",
+   "fecha": "1 dic 2026",
+   "url": "https://mercado.com.ar/ladrillos-y-proyectos/cordoba-el-m2-en-venta-toco-us-1-559-y-el-alquiler-promedio-657-430"
+  },
+  {
+   "cat": "Córdoba · Construcción",
+   "dato": "$1.080.696",
+   "titulo": "Córdoba: construir un m² ya cuesta más de un millón de pesos",
+   "texto": "El índice provincial del costo de la construcción subió 1,3% en noviembre, por debajo del 2,3% de octubre, y acumula 33,8% en los últimos doce meses. El m² de la vivienda tipo de 50,25 m² quedó en $1.080.696; en el mes, los materiales aumentaron 1,3%, la mano de obra 1,1% y el rubro varios 3%.",
+   "fuente": "ICC-Cba (Gobierno de Córdoba) vía La Estafeta",
+   "fecha": "18 dic 2026",
+   "url": "https://laestafetaonline.com.ar/provincia/cordoba-el-indice-del-costo-de-la-construccion-aumento-13-en-noviembre/"
+  },
+  {
+   "cat": "Córdoba Capital · Locales",
+   "dato": "7,6%",
+   "titulo": "La vacancia comercial del Centro volvió a subir en noviembre",
+   "texto": "El relevamiento de noviembre detectó 412 locales vacíos sobre 5.423 monitoreados en el área central, una vacancia de 7,6%, con 14 vacantes más que en agosto aunque 105 menos que en marzo. Las galerías siguen siendo el punto débil, con 14,25% de locales libres contra 5,35% en el comercio a la calle.",
+   "fuente": "CPI Córdoba y CCA Consulting vía Perfil",
+   "fecha": "30 nov 2026",
+   "url": "https://www.perfil.com/cordoba/el-centro-de-cordoba-freno-su-recuperacion-comercial-la-vacancia-subio-en-noviembre-y-llego-al-760-a13HD9V0AAuw"
+  },
+  {
+   "cat": "Córdoba · Créditos",
+   "dato": "7,5% + UVA",
+   "titulo": "Bancor vuelve a ofrecer hipotecarios UVA a 15 y 20 años",
+   "texto": "El Banco de Córdoba lanzó créditos hipotecarios UVA con tasa fija de 7,5% anual para quienes cobran el sueldo en el banco y de 12% para el público general. Financia hasta 75% de la tasación en compras de viviendas nuevas o usadas de hasta 250.000 UVA, con un tope de 72.000 UVA por préstamo, cerca de $159 millones al valor del 25 de noviembre. El titular debe acreditar ingresos de al menos 4 salarios mínimos.",
+   "fuente": "Bancor vía Radio Estación",
+   "fecha": "25 nov 2026",
+   "url": "https://www.radioestacion.com.ar/bancor-lanzo-creditos-hipotecarios-en-uva-a-20-anos-con-tasas-desde-el-75-anual/"
+  },
+  {
+   "cat": "Argentina · Normativa",
+   "dato": "Ley 27.831",
+   "titulo": "Se promulgó la ley de propiedad privada con desalojos más rápidos",
+   "texto": "El Gobierno oficializó el 14 de diciembre la Ley 27.831 a través del Decreto 1495/2026, sancionada por el Congreso el 19 de noviembre. Los juicios de desalojo pasan a tramitar por vía sumarísima y, si se trata de alquileres de vivienda impagos, el propietario primero tiene que intimar al inquilino y darle como mínimo 10 días corridos para saldar la deuda. Además, el juez puede ordenar la entrega anticipada del inmueble si el reclamo parece verosímil, con caución juratoria.",
+   "fuente": "Boletín Oficial vía La Nación",
+   "fecha": "14 dic 2026",
+   "url": "https://www.lanacion.com.ar/politica/el-gobierno-promulgo-la-ley-de-inviolabilidad-de-la-propiedad-privada-nid14122026/"
+  },
+  {
+   "cat": "Argentina · Créditos",
+   "dato": "-9%",
+   "titulo": "Los hipotecarios bajaron en noviembre y el Gobierno suma fondos",
+   "texto": "Los bancos desembolsaron cerca de USD 260 millones en créditos hipotecarios en noviembre, 9% menos que en octubre y la primera baja mensual desde mayo. Para empujar la demanda, el BCRA ofreció el 10 de diciembre $250.000 millones del FGS en una cuarta licitación, 25% más que en cada una de las tres anteriores, y los préstamos que salgan de esos fondos no pueden superar UVA más 7,5% anual. Entre enero y octubre se dieron 23.942 hipotecarios, 38,9% menos que en el mismo lapso de 2025.",
+   "fuente": "BCRA y Tejido Urbano vía La Nación",
+   "fecha": "10 dic 2026",
+   "url": "https://www.lanacion.com.ar/propiedades/casas-y-departamentos/creditos-hipotecarios-el-gobierno-aumenta-los-fondos-de-la-anses-para-los-bancos-en-medio-de-una-nid10122026/"
+  }
+ ]
+}
