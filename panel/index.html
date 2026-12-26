@@ -404,7 +404,7 @@ function filtroBarra(opciones, ph){
 const coincide = (o, campos) => !UI.q || campos.some(k => String(o[k] ?? "").toLowerCase().includes(UI.q.toLowerCase()));
 
 function vProps(){
-  cab("Propiedades", "Lo que cambies acá (precio, estado, textos) pasa a la web a la mañana siguiente.", `<button class="btn" data-nuevo="props">Nueva propiedad</button>`);
+  cab("Propiedades", "Lo que cambies acá (precio, estado, textos) se ve al instante en la página principal de la web; las fichas y los PDF se actualizan a la mañana siguiente.", `<button class="btn" data-nuevo="props">Nueva propiedad</button>`);
   const F = ["Todas","Disponibles","Reservadas","Vendidas y alquiladas","Pausadas"];
   const lista = D.props.filter(p => {
     const e = p.estado || "";
@@ -507,7 +507,7 @@ function abrir(col, id, base){
     return `<label class="${o.full ? "full" : ""}">${esc(l)}${inp}</label>`;
   };
   $("capa").innerHTML = `<div class="velo" id="velo"><form class="modal" id="form" novalidate><h2>${doc ? "Editar" : "Nuevo"}: ${esc(e.titulo.toLowerCase())}</h2>
-    ${col === "props" ? `<p class="ayuda">Precio, estado y textos se publican en la web a la mañana siguiente. Para sumar o cambiar fotos, mandáselas a Claude por el chat.</p>` : ""}
+    ${col === "props" ? `<p class="ayuda">Precio, estado y textos se ven al instante en la web; las fichas y los PDF se actualizan a la mañana siguiente. Para sumar o cambiar fotos, mandáselas a Claude por el chat.</p>` : ""}
     <div class="form">${e.campos.map(campo).join("")}</div>
     <div class="pies">${doc ? `<button type="button" class="btn peligro" id="borrar">Borrar</button>` : "<span></span>"}<div><button type="button" class="btn sec" id="cancelar">Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form></div>`;
   $("velo").addEventListener("click", ev => { if(ev.target.id === "velo") cerrar(); });
