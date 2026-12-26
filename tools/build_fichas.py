@@ -117,6 +117,9 @@ h1{{font-family:var(--display);font-weight:600;letter-spacing:-.015em;font-size:
 .unid .num{{text-align:right;white-space:nowrap}}
 .extras{{margin:0;padding-left:20px;color:var(--muted)}}
 .nota{{background:var(--chip);border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 12px 12px 0;color:var(--blue);font-weight:600}}
+.videos{{display:grid;gap:10px}}
+.vid{{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}}
+.vid iframe,.vid video{{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}}
 .ctas{{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}}
 .btn{{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:13px 22px;min-height:48px;font:600 .98rem var(--body);text-decoration:none;cursor:pointer;border:0}}
 .btn-wa{{background:var(--wa);color:#fff}}
@@ -151,6 +154,7 @@ footer .wrap{{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
     {unid_html}
     {extras_html}
     {nota_html}
+    {videos_html}
     <div class="ctas">
       <a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a>
       <a class="btn btn-line" href="../../fichas/{id}.pdf" download>Descargar ficha PDF</a>
@@ -177,6 +181,15 @@ document.getElementById("share").addEventListener("click", async () => {{
 </body>
 </html>
 """
+
+def video_html(u):
+    yt = re.search(r"(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([\w-]{6,})", u)
+    if yt:
+        return f'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/{esc(yt.group(1))}" title="Video de la propiedad" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'
+    if re.search(r"/api/public/media/|\.(mp4|mov|webm)(\?|$)", u, re.I):
+        return f'<div class="vid"><video src="{esc(u)}" controls playsinline preload="metadata"></video></div>'
+    red = "Instagram" if "instagram" in u.lower() else "TikTok" if "tiktok" in u.lower() else "el video"
+    return f'<a class="btn btn-line" href="{esc(u)}" target="_blank" rel="noopener">Ver video en {red}</a>'
 
 def web_page(p):
     fotos = p.get("fotos") or []
@@ -211,6 +224,7 @@ def web_page(p):
         extras_html=('<ul class="extras">' + "".join(f"<li>{esc(e)}</li>" for e in p.get("extras") or []) + "</ul>") if p.get("extras") else "",
         nota_html=f'<div class="nota">★ {esc(p["nota"])}</div>' if p.get("nota") else "",
         wa=esc(wa_link("Hola, quiero consultar por: " + p["titulo"] + " " + ficha_url(p))), wa_vis=WA_VIS,
+        videos_html=('<div class="videos">' + "".join(video_html(v) for v in p.get("videos") or []) + "</div>") if p.get("videos") else "",
         id=esc(p["id"]), fotos_json=json.dumps(srcs, ensure_ascii=False))
 
 

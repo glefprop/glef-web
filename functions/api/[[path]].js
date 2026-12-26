@@ -3,7 +3,9 @@
 // Este repo es público: acá no hay datos ni claves, todo vive en la base.
 
 const COLS = ["props", "contratos", "cobros", "clientes", "agenda", "movs"];
-const PUBLICOS = ["titulo", "operacion", "tipo", "estado", "zona", "precio", "precioNota", "specs", "descripcion", "idweb", "orden"];
+const PUBLICOS = ["titulo", "operacion", "tipo", "estado", "zona", "precio", "precioNota", "specs", "descripcion", "idweb", "orden", "fotos", "videos"];
+const FOTO_MAX = 1900000; // D1 guarda hasta ~2 MB por fila
+const VIDEO_MAX = 95 * 1024 * 1024;
 const SESION_DIAS = 30;
 const ITER = 100000;
 
@@ -37,7 +39,8 @@ async function preparar(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS usuarios (email TEXT PRIMARY KEY, nombre TEXT, rol TEXT NOT NULL, hash TEXT NOT NULL, salt TEXT NOT NULL, creado TEXT NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS sesiones (token TEXT PRIMARY KEY, email TEXT NOT NULL, expira INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS invitaciones (token TEXT PRIMARY KEY, email TEXT NOT NULL, nombre TEXT, rol TEXT NOT NULL, expira INTEGER NOT NULL)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS intentos (clave TEXT NOT NULL, ts INTEGER NOT NULL)")
+    db.prepare("CREATE TABLE IF NOT EXISTS intentos (clave TEXT NOT NULL, ts INTEGER NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, prop TEXT, tipo TEXT NOT NULL, mime TEXT NOT NULL, data BLOB, r2 TEXT, bytes INTEGER, creado TEXT NOT NULL, por TEXT)")
   ]);
   listo = true;
 }
@@ -93,7 +96,9 @@ export async function onRequest(ctx) {
     const out = [], ocultas = [];
     for (const r of results) {
       const d = JSON.parse(r.data);
-      if (!d.idweb || d.nueva) continue;
+      if (d.borrado) { if (d.idweb) ocultas.push(d.idweb); continue; }
+      if (!d.idweb) continue;
+      if (d.nueva && !(Array.isArray(d.fotos) && d.fotos.length)) continue;
       if (d.enWeb === false || (d.estado === "Alquilado")) { ocultas.push(d.idweb); continue; }
       const p = {};
       for (const k of PUBLICOS) if (d[k] !== undefined) p[k] = d[k];
@@ -101,6 +106,32 @@ export async function onRequest(ctx) {
       out.push(p);
     }
     return json({ props: out, ocultas }, 200, { "cache-control": "public, max-age=60", "access-control-allow-origin": "*" });
+  }
+
+  // ---- Público: fotos y videos subidos desde el panel ----
+  if (partes[0] === "public" && partes[1] === "media" && partes[2] && m === "GET") {
+    const row = await db.prepare("SELECT tipo, mime, data, r2 FROM media WHERE id = ?").bind(partes[2]).first();
+    if (!row) return new Response("No encontrado", { status: 404 });
+    const cache = { "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" };
+    if (row.r2) {
+      if (!env.MEDIA) return new Response("No disponible", { status: 503 });
+      const rango = req.headers.get("range");
+      let opts = {};
+      const mm = rango && rango.match(/bytes=(\d*)-(\d*)/);
+      if (mm) { const ini = mm[1] ? +mm[1] : undefined, fin = mm[2] ? +mm[2] : undefined; opts.range = ini !== undefined ? (fin !== undefined ? { offset: ini, length: fin - ini + 1 } : { offset: ini }) : { suffix: fin }; }
+      const obj = await env.MEDIA.get(row.r2, opts);
+      if (!obj) return new Response("No encontrado", { status: 404 });
+      const h = new Headers({ ...cache, "content-type": row.mime, "accept-ranges": "bytes" });
+      if (mm && obj.range) {
+        const off = obj.range.offset ?? (obj.size - obj.range.suffix), len = obj.range.length ?? (obj.size - off);
+        h.set("content-range", `bytes ${off}-${off + len - 1}/${obj.size}`); h.set("content-length", String(len));
+        return new Response(obj.body, { status: 206, headers: h });
+      }
+      h.set("content-length", String(obj.size));
+      return new Response(obj.body, { headers: h });
+    }
+    const bytes = row.data instanceof ArrayBuffer ? row.data : ArrayBuffer.isView(row.data) ? row.data : new Uint8Array(row.data);
+    return new Response(bytes, { headers: { ...cache, "content-type": row.mime } });
   }
 
   // ---- Estado / primer usuario ----
@@ -195,6 +226,41 @@ export async function onRequest(ctx) {
       return json({ ok: true });
     }
   }
+
+  // ---- Subir y borrar fotos/videos ----
+  if (ruta === "media" && m === "POST") {
+    const url = new URL(req.url);
+    const prop = (url.searchParams.get("prop") || "").slice(0, 120);
+    const mime = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const esFoto = /^image\/(jpeg|png|webp)$/.test(mime), esVideo = /^video\/(mp4|quicktime|webm)$/.test(mime);
+    if (!esFoto && !esVideo) return error("Formato no admitido. Fotos: JPG, PNG o WEBP. Videos: MP4, MOV o WEBM.");
+    const largo = +(req.headers.get("content-length") || 0);
+    if (esVideo) {
+      if (!env.MEDIA) return error("Para subir videos falta activar el almacenamiento de archivos en Cloudflare (R2). Mientras tanto, pegá el link de YouTube, Instagram o TikTok.", 501);
+      if (largo > VIDEO_MAX) return error("El video pesa más de 95 MB. Recortalo o subilo a YouTube y pegá el link.");
+    }
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength) return error("El archivo llegó vacío.");
+    if (esFoto && buf.byteLength > FOTO_MAX) return error("La foto es demasiado pesada.");
+    if (esVideo && buf.byteLength > VIDEO_MAX) return error("El video pesa más de 95 MB.");
+    const id = azar(12) + (esFoto ? (mime === "image/png" ? ".png" : mime === "image/webp" ? ".webp" : ".jpg") : (mime === "video/webm" ? ".webm" : mime === "video/quicktime" ? ".mov" : ".mp4"));
+    const ahora = new Date().toISOString();
+    if (esVideo) {
+      const key = "videos/" + id;
+      await env.MEDIA.put(key, buf, { httpMetadata: { contentType: mime } });
+      await db.prepare("INSERT INTO media (id, prop, tipo, mime, r2, bytes, creado, por) VALUES (?, ?, 'video', ?, ?, ?, ?, ?)").bind(id, prop, mime, key, buf.byteLength, ahora, yo.email).run();
+    } else {
+      await db.prepare("INSERT INTO media (id, prop, tipo, mime, data, bytes, creado, por) VALUES (?, ?, 'foto', ?, ?, ?, ?, ?)").bind(id, prop, mime, buf, buf.byteLength, ahora, yo.email).run();
+    }
+    return json({ ok: true, id, url: url.origin + "/api/public/media/" + id, tipo: esFoto ? "foto" : "video" });
+  }
+  if (partes[0] === "media" && partes[1] && m === "DELETE") {
+    const row = await db.prepare("SELECT r2 FROM media WHERE id = ?").bind(partes[1]).first();
+    if (row?.r2 && env.MEDIA) await env.MEDIA.delete(row.r2);
+    await db.prepare("DELETE FROM media WHERE id = ?").bind(partes[1]).run();
+    return json({ ok: true });
+  }
+  if (ruta === "media/estado" && m === "GET") return json({ videos: !!env.MEDIA });
 
   if (ruta === "password" && m === "POST") {
     const b = await cuerpo(req);

@@ -178,6 +178,21 @@ td small{color:var(--muted)}
 .pies{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
 .pies div{display:flex;gap:10px}
 .ayuda{font-size:.85rem;color:var(--muted);margin:-6px 0 14px}
+.media{display:grid;gap:10px}
+.media .tit{font-size:.88rem;font-weight:600;color:var(--muted)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.th{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--soft);border:1.5px solid var(--line)}
+.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.th .tag{position:absolute;left:6px;top:6px;background:var(--brand);color:#fff;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px}
+.th .acc{position:absolute;inset:auto 4px 4px;display:flex;justify-content:space-between;gap:4px}
+.th .acc button{border:0;background:rgba(10,31,68,.78);color:#fff;border-radius:8px;min-width:30px;height:30px;cursor:pointer;font-weight:700}
+.th .acc button:disabled{opacity:.35;cursor:default}
+.th.subiendo{display:grid;place-items:center;font-size:.8rem;font-weight:600;color:var(--muted);text-align:center;padding:6px}
+.th.link{display:grid;place-items:center;padding:8px;text-align:center;font-size:.78rem;word-break:break-all;color:var(--brand);font-weight:600}
+.media .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.media .fila input[type=url]{flex:1 1 220px;min-height:44px;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;background:var(--bg);font-size:16px;color:var(--ink)}
+.subir{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:11px;background:var(--soft);color:var(--brand);font-weight:700;cursor:pointer;font-size:.92rem}
+.subir input{position:absolute;width:1px;height:1px;opacity:0}
 @media(max-width:560px){.form{grid-template-columns:1fr}}
 .aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--side);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;display:flex;gap:14px;align-items:center}
 .aviso button{background:none;border:0;color:#8fc0ff;font-weight:700;cursor:pointer}
@@ -219,6 +234,8 @@ const ESQ = {
     ["telPropietario","Teléfono propietario","tel",{}],
     ["specs","Datos (separados por coma)","text",{full:1,ph:"3 dorm., 2 baños, Cochera"}],
     ["descripcion","Descripción (un párrafo por línea)","textarea",{full:1}],
+    ["fotos","Fotos","fotos",{full:1}],
+    ["videos","Videos","videos",{full:1}],
     ["notas","Notas internas (no salen en la web)","textarea",{full:1}],
     ["enWeb","Publicada en la web","check",{full:1}]
   ]},
@@ -501,21 +518,96 @@ function abrir(col, id, base){
     const val = Array.isArray(v[k]) ? (t === "textarea" ? v[k].join("\n") : v[k].join(", ")) : (v[k] ?? "");
     const at = `id="f-${k}" name="${k}"${o.req ? " required" : ""}${o.ph ? ` placeholder="${esc(o.ph)}"` : ""}`;
     if(t === "check") return `<label class="full chk"><input type="checkbox" ${at}${v[k] ? " checked" : ""}> ${esc(l)}</label>`;
+    if(t === "fotos") return `<div class="full media"><span class="tit">Fotos (la primera es la portada)</span><div class="thumbs" id="m-fotos"></div><div class="fila"><label class="subir">Agregar fotos<input type="file" id="in-fotos" accept="image/*" multiple></label></div></div>`;
+    if(t === "videos") return `<div class="full media"><span class="tit">Videos</span><div class="thumbs" id="m-videos"></div><div class="fila"><label class="subir">Subir video<input type="file" id="in-video" accept="video/mp4,video/quicktime,video/webm,video/*"></label><input type="url" id="in-link" placeholder="O pegá un link de YouTube, Instagram o TikTok"><button type="button" class="btn sec chico" id="add-link">Agregar link</button></div></div>`;
     const inp = t === "select" ? `<select ${at}><option value=""></option>${(val && !o.op.includes(val) ? [val, ...o.op] : o.op).map(x => `<option${x === val ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`
       : t === "textarea" ? `<textarea ${at}>${esc(val)}</textarea>`
       : `<input type="${t === "number" ? "text" : t}" ${t === "number" ? 'inputmode="decimal"' : ""} ${at} value="${esc(val)}">`;
     return `<label class="${o.full ? "full" : ""}">${esc(l)}${inp}</label>`;
   };
   $("capa").innerHTML = `<div class="velo" id="velo"><form class="modal" id="form" novalidate><h2>${doc ? "Editar" : "Nuevo"}: ${esc(e.titulo.toLowerCase())}</h2>
-    ${col === "props" ? `<p class="ayuda">Precio, estado y textos se ven al instante en la web; las fichas y los PDF se actualizan a la mañana siguiente. Para sumar o cambiar fotos, mandáselas a Claude por el chat.</p>` : ""}
+    ${col === "props" ? `<p class="ayuda">Todo lo que guardes se ve al instante en la web, incluidas las propiedades nuevas cuando tienen al menos una foto. Las páginas para compartir, los PDF y Google se actualizan a la mañana siguiente.</p>` : ""}
     <div class="form">${e.campos.map(campo).join("")}</div>
     <div class="pies">${doc ? `<button type="button" class="btn peligro" id="borrar">Borrar</button>` : "<span></span>"}<div><button type="button" class="btn sec" id="cancelar">Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form></div>`;
   $("velo").addEventListener("click", ev => { if(ev.target.id === "velo") cerrar(); });
   $("cancelar").onclick = cerrar;
   if(doc) $("borrar").onclick = () => borrar(col, id);
   $("form").addEventListener("submit", guardar);
+  if(col === "props") iniciarMedia(v, doc);
   setTimeout(() => $("form").querySelector("input,select,textarea")?.focus(), 30);
 }
+
+/* ===== fotos y videos ===== */
+let MEDIA = { fotos: [], videos: [], subiendo: 0 }, SITIO = null;
+async function fotosDelSitio(){
+  if(SITIO) return SITIO;
+  try{ const html = await fetch("/", { cache: "no-store" }).then(r => r.text()); SITIO = JSON.parse(html.match(/const PROPIEDADES = (\[[\s\S]*?\]);\n/)[1]); }catch{ SITIO = []; }
+  return SITIO;
+}
+const srcDe = u => /^https?:/.test(u) ? u : "/" + String(u).replace(/^\//, "");
+const esArchivo = u => /\/api\/public\/media\//.test(u);
+async function iniciarMedia(v, doc){
+  MEDIA = { fotos: Array.isArray(v.fotos) ? [...v.fotos] : [], videos: Array.isArray(v.videos) ? [...v.videos] : [], subiendo: 0 };
+  if(doc && !Array.isArray(v.fotos) && (v.idweb || doc.id)){
+    const p = (await fotosDelSitio()).find(x => x.id === (v.idweb || doc.id));
+    if(p){ MEDIA.fotos = [...(p.fotos || [])]; if(!Array.isArray(v.videos)) MEDIA.videos = [...(p.videos || [])]; }
+  }
+  pintarMedia();
+  $("in-fotos").onchange = async ev => { const fs = [...ev.target.files]; ev.target.value = ""; for(const f of fs) await subirFoto(f); };
+  $("in-video").onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ""; if(f) await subirVideo(f); };
+  $("add-link").onclick = () => {
+    const u = $("in-link").value.trim();
+    if(!/^https?:\/\/\S+$/.test(u)){ avisar("Pegá un link que empiece con https://"); return; }
+    MEDIA.videos.push(u); $("in-link").value = ""; pintarMedia();
+  };
+}
+function pintarMedia(){
+  if(!$("m-fotos")) return;
+  const btns = (lista, i) => `<span class="acc"><span><button type="button" data-mv="${lista}|${i}|-1" aria-label="Mover antes"${i === 0 ? " disabled" : ""}>‹</button> <button type="button" data-mv="${lista}|${i}|1" aria-label="Mover después"${i === MEDIA[lista].length - 1 ? " disabled" : ""}>›</button></span><button type="button" data-rm="${lista}|${i}" aria-label="Quitar">✕</button></span>`;
+  $("m-fotos").innerHTML = MEDIA.fotos.map((u, i) => `<div class="th"><img src="${esc(srcDe(u))}" alt="" loading="lazy" referrerpolicy="no-referrer">${i === 0 ? '<span class="tag">Portada</span>' : ""}${btns("fotos", i)}</div>`).join("") + (MEDIA.subiendoF || "");
+  $("m-videos").innerHTML = MEDIA.videos.map((u, i) => esArchivo(u) || /\.(mp4|mov|webm)(\?|$)/i.test(u)
+    ? `<div class="th"><video src="${esc(srcDe(u))}" preload="metadata" muted playsinline></video>${btns("videos", i)}</div>`
+    : `<div class="th link">${esc(u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60))}${btns("videos", i)}</div>`).join("") + (MEDIA.subiendoV || "");
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const [l, i] = b.dataset.rm.split("|"); MEDIA[l].splice(+i, 1); pintarMedia(); });
+  document.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { const [l, i, d] = b.dataset.mv.split("|"); const a = MEDIA[l], j = +i + +d; [a[+i], a[j]] = [a[j], a[+i]]; pintarMedia(); });
+}
+async function achicar(file){
+  let bmp;
+  try{ bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch{ const url = URL.createObjectURL(file); bmp = await new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = url; }); }
+  const w = bmp.width, h = bmp.height, k = Math.min(1, 1800 / Math.max(w, h));
+  const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  for(const q of [0.84, 0.74, 0.64]){ const b = await new Promise(r => c.toBlob(r, "image/jpeg", q)); if(b && b.size < 1800000) return b; }
+  throw new Error("La foto es demasiado grande.");
+}
+function enviar(blob, mime, alProgreso){
+  return new Promise((ok, mal) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", "/api/media?prop=" + encodeURIComponent(abierto?.id || "nueva"));
+    x.setRequestHeader("x-glef", "1"); x.setRequestHeader("content-type", mime);
+    x.upload.onprogress = e => e.lengthComputable && alProgreso && alProgreso(Math.round(e.loaded / e.total * 100));
+    x.onload = () => { let d = null; try{ d = JSON.parse(x.responseText); }catch{} x.status < 300 && d?.url ? ok(d) : mal(new Error(d?.error || "Error " + x.status)); };
+    x.onerror = () => mal(new Error("Sin conexión"));
+    x.send(blob);
+  });
+}
+async function subirFoto(f){
+  MEDIA.subiendo++; MEDIA.subiendoF = `<div class="th subiendo">Subiendo foto…</div>`; pintarMedia();
+  try{ const b = await achicar(f); const d = await enviar(b, "image/jpeg"); MEDIA.fotos.push(d.url); }
+  catch(err){ avisar("No se pudo subir " + f.name + ": " + err.message); }
+  MEDIA.subiendo--; if(!MEDIA.subiendo) MEDIA.subiendoF = ""; pintarMedia();
+}
+async function subirVideo(f){
+  if(f.size > 95 * 1024 * 1024){ avisar("El video pesa más de 95 MB. Subilo a YouTube y pegá el link."); return; }
+  MEDIA.subiendo++;
+  const prog = n => { MEDIA.subiendoV = `<div class="th subiendo">Subiendo video… ${n}%</div>`; pintarMedia(); };
+  prog(0);
+  try{ const d = await enviar(f, f.type || "video/mp4", prog); MEDIA.videos.push(d.url); }
+  catch(err){ avisar(err.message); }
+  MEDIA.subiendo--; MEDIA.subiendoV = ""; pintarMedia();
+}
+const slug = t => String(t || "propiedad").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "propiedad";
 function cerrar(){ $("capa").innerHTML = ""; abierto = null; }
 addEventListener("keydown", e => { if(e.key === "Escape" && abierto && !abierto.auth && !abierto.modal) cerrar(); });
 
@@ -523,7 +615,9 @@ async function guardar(ev){
   ev.preventDefault();
   const { col, id } = abierto; const e = ESQ[col];
   const data = {};
+  if(col === "props" && MEDIA.subiendo){ avisar("Esperá a que terminen de subir las fotos o videos."); return; }
   for(const [k, l, t, o] of e.campos){
+    if(t === "fotos" || t === "videos"){ data[k] = [...MEDIA[k]]; continue; }
     const el = $("f-" + k);
     let val = t === "check" ? el.checked : el.value.trim();
     if(o.req && !val){ el.focus(); avisar("Completá «" + l + "»."); return; }
@@ -532,10 +626,12 @@ async function guardar(ev){
     if(col === "props" && k === "descripcion") val = val ? val.split("\n").map(s => s.trim()).filter(Boolean) : [];
     data[k] = val;
   }
-  const docId = id || nuevoId(col.slice(0, 3));
+  let docId = id || nuevoId(col.slice(0, 3));
+  if(col === "props" && !id){ docId = slug(data.titulo); while(D.props.some(x => x.id === docId || x.idweb === docId)) docId = slug(data.titulo) + "-" + Math.random().toString(36).slice(2, 5); }
   const prev = id ? D[col].find(x => x.id === id) : null;
   const final = Object.assign({}, prev ? stripId(prev) : {}, data, { editado: new Date().toISOString() });
-  if(col === "props" && !id) final.nueva = true;
+  if(col === "props" && !id){ final.nueva = true; final.idweb = docId; }
+  if(col === "props" && final.enWeb !== false && !(final.fotos || []).length && !final.idweb) avisar("Guardada. Para que se publique en la web, agregale al menos una foto.");
   cerrar();
   await escribir(col, docId, final, prev ? stripId(prev) : null);
 }

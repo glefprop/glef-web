@@ -293,6 +293,9 @@ footer a{color:#fff}
 .unid th{text-align:left;font-size:.8rem;color:var(--gris);padding:8px;border-bottom:1px solid var(--linea)}
 .unid td{padding:8px;border-bottom:1px solid var(--linea)}
 .unid .num{text-align:right;white-space:nowrap}
+.videos{display:grid;gap:10px;margin:18px 0}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--noche)}
+.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .dlg-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .dlg-ctas .btn{min-height:46px;padding:0 18px;font-size:.95rem}
 @media(max-width:860px){.dlg-body{grid-template-columns:1fr}.dlg-info{padding:24px 20px}}
@@ -1115,7 +1118,7 @@ function card(p){
   return `<article class="card" id="${esc(p.id)}">
     <button type="button" class="abre" data-open="${esc(p.id)}" aria-label="Ver ficha: ${esc(p.titulo)}">
       <span class="foto" data-tipo="${esc(p.tipo)}">${t ? tapa(p) : foto(p,0)}
-        <span class="pill"><span>${p.operacion === "Alquiler" ? "En alquiler" : "En venta"}</span>${est}</span>
+        <span class="pill"><span>${p.operacion === "Alquiler" ? "En alquiler" : "En venta"}</span>${est}${p.videos && p.videos.length ? '<span class="b">Video</span>' : ""}</span>
         ${!t && p.fotos.length > 1 ? `<span class="nf">${p.fotos.length} fotos</span>` : ""}</span>
       <span class="txt"><span class="precio" style="display:block">${precioHTML(p)}</span><span class="tt">${esc(p.titulo)}</span><span class="zona" style="display:block">${esc(p.zona)}</span>
         <span class="specs">${(p.specs || []).slice(0, 3).map(s => `<span>${esc(s)}</span>`).join("")}</span></span>
@@ -1135,6 +1138,13 @@ function render(filtro){
   grid.innerHTML = lista.length ? lista.map(card).join("") : '<p class="vacio">No hay propiedades con estos filtros por ahora. <a href="#contacto">Escribinos</a> y te avisamos cuando entre algo así.</p>';
 }
 
+function videoHTML(u){
+  const yt = String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if(yt) return `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt[1])}" title="Video de la propiedad" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if(/\/api\/public\/media\/|\.(mp4|mov|webm)(\?|$)/i.test(u)) return `<div class="vid"><video src="${esc(u)}" controls playsinline preload="metadata"></video></div>`;
+  const red = /instagram/i.test(u) ? "Instagram" : /tiktok/i.test(u) ? "TikTok" : "el video";
+  return `<a class="btn btn-line" href="${esc(u)}" target="_blank" rel="noopener">Ver video en ${red}</a>`;
+}
 const dlg = document.getElementById("ficha");
 function abrir(id){
   const p = PROPIEDADES.find(x => x.id === id) || OBRAS.find(x => x.id === id); if(!p) return;
@@ -1154,10 +1164,11 @@ function abrir(id){
       ${p.unidades && p.unidades.length ? `<div class="unid"><table><thead><tr><th>Unidad</th><th class="num">Superficie</th><th class="num">Precio</th></tr></thead><tbody>${p.unidades.map(([l,m,pr]) => `<tr><td>${esc(l)}</td><td class="num">${esc(m || "–")}</td><td class="num">${esc(pr || "Consultar")}</td></tr>`).join("")}</tbody></table></div>` : ""}
       ${p.extras && p.extras.length ? `<ul class="extras">${p.extras.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
       ${p.nota ? `<div class="nota"><p>${esc(p.nota)}</p></div>` : ""}
+      ${p.videos && p.videos.length ? `<div class="videos">${p.videos.map(videoHTML).join("")}</div>` : ""}
       <div class="dlg-ctas">
         <a class="btn btn-solid" href="${waLink("Hola, quiero consultar por: " + p.titulo)}" target="_blank" rel="noopener">Consultar por WhatsApp</a>
         ${p.verPropiedad ? `<button type="button" class="btn btn-line" data-goto="${esc(p.verPropiedad)}">Ver precio y ficha</button>` : ""}
-        ${PROPIEDADES.some(x => x.id === p.id) ? `<a class="btn btn-line" href="p/${esc(p.id)}/">Link para compartir</a><a class="btn btn-line" href="fichas/${esc(p.id)}.pdf" download>Ficha PDF</a>` : ""}
+        ${PROPIEDADES.some(x => x.id === p.id) && !p._vivo ? `<a class="btn btn-line" href="p/${esc(p.id)}/">Link para compartir</a><a class="btn btn-line" href="fichas/${esc(p.id)}.pdf" download>Ficha PDF</a>` : ""}
       </div>
     </div>`;
   const g = dlg.querySelector("[data-goto]"); if(g) g.addEventListener("click", () => abrir(g.dataset.goto));
@@ -1259,10 +1270,11 @@ render("Todas");
 /* Cambios en vivo desde el Panel GLEF: precio, estado y textos al instante. */
 fetch("/api/public/props").then(r => r.ok ? r.json() : null).then(d => {
   if(!d || !Array.isArray(d.props)) return;
-  const campos = ["titulo","operacion","tipo","estado","zona","precio","precioNota","specs","descripcion"];
+  const campos = ["titulo","operacion","tipo","estado","zona","precio","precioNota","specs","descripcion","fotos","videos"];
   let cambio = false;
   for(const q of d.props){
-    const p = PROPIEDADES.find(x => x.id === q.idweb); if(!p) continue;
+    let p = PROPIEDADES.find(x => x.id === q.idweb);
+    if(!p){ if(!q.fotos || !q.fotos.length) continue; p = { id: q.idweb, fotos: [], _vivo: true }; PROPIEDADES.unshift(p); cambio = true; }
     for(const k of campos) if(q[k] !== undefined && JSON.stringify(q[k]) !== JSON.stringify(p[k])){ p[k] = q[k]; cambio = true; }
   }
   for(const id of d.ocultas || []){ const i = PROPIEDADES.findIndex(x => x.id === id); if(i >= 0){ PROPIEDADES.splice(i, 1); cambio = true; } }
