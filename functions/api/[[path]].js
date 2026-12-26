@@ -164,7 +164,7 @@ export async function onRequest(ctx) {
   if (ruta === "datos" && m === "GET") {
     const { results } = await db.prepare("SELECT col, id, data, actualizado, por FROM docs").all();
     const out = Object.fromEntries(COLS.map(c => [c, []]));
-    for (const r of results) if (out[r.col]) out[r.col].push(Object.assign(JSON.parse(r.data), { id: r.id, actualizado: r.actualizado, por: r.por }));
+    for (const r of results) if (out[r.col] && !(r.col === "props" && JSON.parse(r.data).borrado)) out[r.col].push(Object.assign(JSON.parse(r.data), { id: r.id, actualizado: r.actualizado, por: r.por }));
     return json(out);
   }
 
@@ -181,6 +181,16 @@ export async function onRequest(ctx) {
       return json({ ok: true, actualizado: ahora });
     }
     if (m === "DELETE") {
+      // Una propiedad publicada no se borra del todo: queda marcada para que la web la saque.
+      if (col === "props") {
+        const r = await db.prepare("SELECT data FROM docs WHERE col = 'props' AND id = ?").bind(id).first();
+        const d = r ? JSON.parse(r.data) : null;
+        if (d && d.idweb) {
+          d.borrado = true; d.enWeb = false;
+          await db.prepare("UPDATE docs SET data = ?, actualizado = ?, por = ? WHERE col = 'props' AND id = ?").bind(JSON.stringify(d), new Date().toISOString(), yo.email, id).run();
+          return json({ ok: true, oculta: true });
+        }
+      }
       await db.prepare("DELETE FROM docs WHERE col = ? AND id = ?").bind(col, id).run();
       return json({ ok: true });
     }
