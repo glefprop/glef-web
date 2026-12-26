@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel GLEF</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/logo-glef.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F6FB,#0B1424);--card:light-dark(#FFFFFF,#13203A);--ink:light-dark(#0F1B2E,#E8EEF8);--muted:light-dark(#5A6781,#9AA8C2);--line:light-dark(#DCE3EE,#22324F);--side:#0A1F44;--brand:light-dark(#024AAB,#5B9BFF);--brand-ink:#fff;--soft:light-dark(#EAF1FC,#16294A);--ok:light-dark(#1B8A4B,#4CC983);--okbg:light-dark(#E3F5EA,#123526);--warn:light-dark(#A15C00,#F2B350);--warnbg:light-dark(#FFF2DD,#3A2A10);--bad:light-dark(#C2412D,#FF7A66);--badbg:light-dark(#FDE8E4,#3A1A16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px;border-radius:6px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.marca{font-weight:800;font-size:1.5rem;letter-spacing:-.03em;padding:4px 12px 2px}
+.marca small{display:block;font-weight:500;font-size:.8rem;letter-spacing:0;color:rgba(255,255,255,.6);margin-top:2px}
+aside nav{display:flex;flex-direction:column;gap:2px;margin-top:22px}
+aside nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:rgba(255,255,255,.78);text-decoration:none;font-weight:600}
+aside nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+aside nav a[aria-current=page]{background:#024AAB;color:#fff}
+aside nav svg{width:20px;height:20px;flex:none}
+aside nav .n{margin-left:auto;font-size:.78rem;background:rgba(255,255,255,.16);border-radius:999px;padding:1px 8px}
+aside .pie{margin-top:auto;font-size:.82rem;color:rgba(255,255,255,.55);padding:0 12px;line-height:1.4}
+aside .pie a{color:rgba(255,255,255,.8)}
+aside .pie #yo{color:#fff;font-weight:700;font-size:.92rem}
+aside .pie .acc{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px}
+aside .pie .acc button{background:none;border:0;padding:6px 0;color:rgba(255,255,255,.8);cursor:pointer;font-size:.82rem;text-decoration:underline}
+.auth{position:fixed;inset:0;z-index:80;background:var(--side);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth form{background:var(--card);border-radius:20px;padding:30px;width:min(420px,100%);display:grid;gap:14px}
+.auth h1{font-size:1.8rem;font-weight:800}
+.auth p{margin:0;color:var(--muted)}
+.auth label{display:grid;gap:5px;font-size:.88rem;font-weight:600;color:var(--muted)}
+.auth input{min-height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;background:var(--bg);font-size:16px;color:var(--ink)}
+.auth .err{color:var(--bad);font-weight:600;min-height:1.2em}
+.auth .marca2{font-weight:800;font-size:1rem;color:var(--brand);letter-spacing:-.02em}
+.lista-u{display:grid;gap:8px;margin-bottom:18px}
+.lista-u div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.lista-u small{color:var(--muted)}
+.link-inv{word-break:break-all;background:var(--soft);padding:12px;border-radius:10px;font-size:.88rem}
+main{padding:28px clamp(16px,3vw,40px) 90px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:800}
+.top p{margin:4px 0 0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--brand);color:var(--brand-ink);font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.sec{background:var(--soft);color:var(--brand)}
+.btn.chico{min-height:36px;padding:0 12px;font-size:.9rem;border-radius:10px}
+.btn.peligro{background:var(--badbg);color:var(--bad)}
+.estado-sync{font-size:.85rem;color:var(--muted)}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ aside{position:fixed;inset:auto 0 0 0;height:auto;padding:6px;z-index:20;flex-direction:row}
+ .marca,aside .pie{display:none}
+ aside nav{flex-direction:row;margin:0;width:100%;justify-content:space-around}
+ aside nav a{flex-direction:column;gap:2px;padding:7px 4px;font-size:.7rem;flex:1;text-align:center}
+ aside nav .n{display:none}
+ main{padding-bottom:110px}
+}
+</style>
+<div class="app">
+<aside>
+  <div class="marca">GLEF<small>Panel de gestión</small></div>
+  <nav id="nav"></nav>
+  <div class="pie"><div id="yo"></div><div class="acc" id="cuenta"></div><a href="/" target="_blank" rel="noopener">Ver la web</a></div>
+</aside>
+<main>
+  <div class="top">
+    <div><h1 id="titulo">Panel</h1><p id="bajada"></p></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="estado-sync" id="sync">Conectando…</span><span id="acciones"></span></div>
+  </div>
+  <div id="vista"></div>
+</main>
+</div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpi .l{font-size:.9rem;color:var(--muted);font-weight:600}
+.kpi .v{font-size:2rem;font-weight:800;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:.85rem;color:var(--muted);margin-top:2px}
+.kpi.dest{background:var(--brand);color:#fff;border-color:transparent}
+.kpi.dest .l,.kpi.dest .s{color:rgba(255,255,255,.8)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.caja h2{font-size:1.2rem;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.caja h2 a{font-size:.88rem;font-weight:600;color:var(--brand);text-decoration:none}
+.vacio{color:var(--muted);padding:18px 0;text-align:center}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .fecha{flex:none;width:52px;text-align:center;background:var(--soft);border-radius:10px;padding:6px 0;line-height:1.1}
+.item .fecha b{display:block;font-size:1.2rem}
+.item .fecha small{font-size:.72rem;color:var(--muted);text-transform:capitalize}
+.item .txt{flex:1}
+.item .txt b{display:block}
+.item .txt small{color:var(--muted)}
+.chip{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--brand);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.gris{background:var(--line);color:var(--muted)}
+</style>
+
+<style>
+.barra{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.barra input[type=search],.barra select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.barra input[type=search]{flex:1 1 220px}
+.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 12px;border-radius:9px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+.tabla{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th{text-align:left;font-size:.82rem;color:var(--muted);font-weight:700;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{display:block}
+td small{color:var(--muted)}
+@media(max-width:700px){
+ table{font-size:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--muted);font-size:.85rem}.stack td:empty{display:none}.stack td.num{text-align:start}
+}
+</style>
+
+<style>
+.cobros{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px}
+.mes{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);cursor:pointer;text-align:left}
+.mes b{display:block;text-transform:capitalize;font-size:.95rem}
+.mes small{color:var(--muted);font-size:.8rem}
+.mes.pagado{border-color:var(--ok);background:var(--okbg)}
+.mes.pendiente{border-color:var(--warn);background:var(--warnbg)}
+.mes.futuro{opacity:.6}
+.contrato{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.contrato .cab{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.contrato h3{font-size:1.2rem}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:14px 0 4px}
+.datos div{font-size:.92rem}
+.datos span{display:block;color:var(--muted);font-size:.8rem;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dn{font-size:.78rem;color:var(--muted);font-weight:700;text-align:center;padding:4px 0}
+.dia{min-height:92px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left}
+.dia.otro{opacity:.4}
+.dia.hoy{border-color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.dia .d{font-weight:700;font-size:.88rem}
+.ev{font-size:.74rem;line-height:1.25;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--brand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.hecho{text-decoration:line-through;opacity:.6}
+.ev.visita{background:var(--okbg);color:var(--ok)}.ev.firma{background:var(--warnbg);color:var(--warn)}
+@media(max-width:700px){.dia{min-height:60px}.ev{font-size:0;height:6px;padding:0}}
+.barras{display:grid;gap:10px}
+.fila-b{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.92rem}
+.fila-b .t{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.fila-b .t i{display:block;height:100%;background:var(--brand);border-radius:6px}
+.fila-b .t i.g{background:var(--bad)}
+</style>
+
+<style>
+.velo{position:fixed;inset:0;background:rgba(6,15,35,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.modal{background:var(--card);border-radius:18px;width:min(640px,100%);padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.modal h2{font-size:1.4rem;margin-bottom:16px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.form label{display:grid;gap:5px;font-size:.88rem;font-weight:600;color:var(--muted)}
+.form label.full{grid-column:1/-1}
+.form input,.form select,.form textarea{min-height:44px;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;background:var(--bg);font-size:16px;color:var(--ink);font-weight:500}
+.form textarea{min-height:90px;resize:vertical}
+.form .chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600}
+.form .chk input{min-height:auto;width:20px;height:20px}
+.pies{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pies div{display:flex;gap:10px}
+.ayuda{font-size:.85rem;color:var(--muted);margin:-6px 0 14px}
+@media(max-width:560px){.form{grid-template-columns:1fr}}
+.aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--side);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;display:flex;gap:14px;align-items:center}
+.aviso button{background:none;border:0;color:#8fc0ff;font-weight:700;cursor:pointer}
+@media(max-width:860px){.aviso{bottom:86px}}
+</style>
+<div id="capa"></div>
+<div id="aviso"></div>
+
+<script>
+{
+/* ===== utilidades ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const hoy = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const parseF = s => { if(!s) return null; const [y,m,d] = String(s).split("-").map(Number); return y ? new Date(y, (m||1)-1, d||1) : null; };
+const fLarga = s => { const d = parseF(s); return d ? d.getDate() + " " + MESES[d.getMonth()].slice(0,3) + " " + d.getFullYear() : ""; };
+const dias = s => { const d = parseF(s); return d ? Math.round((d - hoy()) / 864e5) : null; };
+const num = v => { if(v === "" || v == null) return 0; if(typeof v === "number") return v; return parseFloat(String(v).replace(/\./g,"").replace(",",".")) || 0; };
+const plata = (n, mon) => (mon === "USD" ? "USD " : "$ ") + Math.round(n).toLocaleString("es-AR");
+const nuevoId = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const mesKey = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+const mesTxt = k => { const [y,m] = k.split("-").map(Number); return MESES[m-1] + " " + y; };
+const addMeses = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, d.getDate());
+const waUrl = t => { let n = String(t||"").replace(/\D/g,""); if(!n) return ""; if(n.startsWith("0")) n = n.slice(1); if(!n.startsWith("54")) n = "549" + n; return "https://wa.me/" + n; };
+
+/* ===== esquema de cada sección ===== */
+const ESQ = {
+  props: { titulo:"Propiedad", campos:[
+    ["titulo","Título","text",{full:1,req:1}],
+    ["operacion","Operación","select",{op:["Venta","Alquiler"]}],
+    ["tipo","Tipo","select",{op:["casa","duplex","depto","lote","oficina"]}],
+    ["estado","Estado","select",{op:["Disponible","A estrenar","En construcción","Reservado","Vendido","Alquilado","Pausado"]}],
+    ["zona","Zona / dirección","text",{}],
+    ["precio","Precio (como se muestra)","text",{ph:"USD 145.000 o $600.000 / mes"}],
+    ["precioNota","Nota del precio","text",{ph:"Expensas, financiación…"}],
+    ["propietario","Propietario","text",{}],
+    ["telPropietario","Teléfono propietario","tel",{}],
+    ["specs","Datos (separados por coma)","text",{full:1,ph:"3 dorm., 2 baños, Cochera"}],
+    ["descripcion","Descripción (un párrafo por línea)","textarea",{full:1}],
+    ["notas","Notas internas (no salen en la web)","textarea",{full:1}],
+    ["enWeb","Publicada en la web","check",{full:1}]
+  ]},
+  contratos: { titulo:"Contrato", campos:[
+    ["propiedad","Propiedad","text",{full:1,req:1}],
+    ["categoria","Categoría","select",{op:["Vivienda","Comercial"]}],
+    ["moneda","Moneda","select",{op:["ARS","USD"]}],
+    ["inquilino","Inquilino","text",{}],
+    ["telInquilino","Teléfono inquilino","tel",{}],
+    ["propietario","Propietario","text",{}],
+    ["telPropietario","Teléfono propietario","tel",{}],
+    ["inicio","Inicio del contrato","date",{}],
+    ["fin","Fin del contrato","date",{}],
+    ["indice","Índice de ajuste","select",{op:["IPC","ICL","Casa Propia","Porcentaje fijo","Pactado"]}],
+    ["frecuencia","Ajuste cada (meses)","number",{}],
+    ["monto","Alquiler vigente","number",{req:1}],
+    ["comision","Comisión GLEF (%)","number",{}],
+    ["diaVto","Día de vencimiento","number",{}],
+    ["estado","Estado","select",{op:["Vigente","A renovar","Finalizado"]}],
+    ["notas","Notas","textarea",{full:1}]
+  ]},
+  clientes: { titulo:"Cliente", campos:[
+    ["nombre","Nombre","text",{req:1}],
+    ["tel","Teléfono / WhatsApp","tel",{}],
+    ["email","Email","email",{}],
+    ["tipo","Tipo","select",{op:["Comprador","Inquilino","Propietario que vende","Propietario que alquila","Inversor"]}],
+    ["estado","Etapa","select",{op:["Nuevo","En seguimiento","Visitó","Negociando","Cerrado","Perdido"]}],
+    ["origen","Cómo llegó","select",{op:["WhatsApp","Web","Instagram","TikTok","Zonaprop","Mercado Libre","Cartel","Referido","Otro"]}],
+    ["busca","Qué busca / qué ofrece","text",{full:1,ph:"Dúplex 3 dorm. zona sur, hasta USD 150.000"}],
+    ["presupuesto","Presupuesto","text",{}],
+    ["interes","Propiedad de interés","text",{}],
+    ["ultimo","Último contacto","date",{}],
+    ["proximo","Próximo contacto","date",{}],
+    ["notas","Notas","textarea",{full:1}]
+  ]},
+  agenda: { titulo:"Evento", campos:[
+    ["titulo","Título","text",{full:1,req:1}],
+    ["tipo","Tipo","select",{op:["Visita","Tarea","Reunión","Firma","Llamado"]}],
+    ["fecha","Fecha","date",{req:1}],
+    ["hora","Hora","time",{}],
+    ["propiedad","Propiedad","text",{}],
+    ["cliente","Cliente","text",{}],
+    ["hecho","Hecho","check",{full:1}],
+    ["notas","Notas","textarea",{full:1}]
+  ]},
+  movs: { titulo:"Movimiento", campos:[
+    ["fecha","Fecha","date",{req:1}],
+    ["tipo","Tipo","select",{op:["Ingreso","Gasto"]}],
+    ["categoria","Categoría","select",{op:["Comisión venta","Comisión alquiler","Administración de alquileres","Tasación","Desarrollos propios","Publicidad y portales","Movilidad y combustible","Impuestos y matrícula","Servicios y oficina","Sueldos y comisiones","Otros"]}],
+    ["concepto","Concepto","text",{full:1,req:1}],
+    ["moneda","Moneda","select",{op:["ARS","USD"]}],
+    ["monto","Monto","number",{req:1}],
+    ["estado","Estado","select",{op:["Cobrado","Pendiente"]}],
+    ["medio","Medio","select",{op:["Transferencia","Efectivo","Mercado Pago","Otro"]}],
+    ["propiedad","Propiedad / operación","text",{full:1}],
+    ["notas","Notas","textarea",{full:1}]
+  ]}
+};
+
+/* ===== estado ===== */
+const D = { props:[], contratos:[], cobros:[], clientes:[], agenda:[], movs:[] };
+let db = null, listo = false;
+const UI = { ruta:"panel", q:"", f:"", mesCal:mesKey(new Date()), mesFin:mesKey(new Date()) };
+
+const VISTAS = [
+  ["panel","Panel","M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"],
+  ["propiedades","Propiedades","M3 11 12 3l9 8v10h-6v-6H9v6H3z"],
+  ["alquileres","Alquileres","M7 3h10v4H7zM4 9h16v12H4zm4 4v4h8v-4z"],
+  ["clientes","Clientes","M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.7 0-8 1.3-8 4v3h8v-3c0-1 .4-2 1.2-2.8A11 11 0 0 0 8 13zm8 0c-3 0-8 1.5-8 4.5V20h16v-2.5c0-3-5-4.5-8-4.5z"],
+  ["agenda","Agenda","M7 2v3M17 2v3M3 8h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"],
+  ["finanzas","Finanzas","M3 17l6-6 4 4 8-8M15 7h6v6"]
+];
+const icono = d => d.includes("v3M") || d.startsWith("M3 17") ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>` : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d}"/></svg>`;
+
+/* ===== cálculos ===== */
+function proxAumento(c){
+  const ini = parseF(c.inicio), f = +c.frecuencia;
+  if(!ini || !f) return null;
+  let d = ini, n = 0;
+  while(d <= hoy() && n < 400){ d = addMeses(ini, f * ++n); }
+  const fin = parseF(c.fin);
+  if(fin && d > fin) return null;
+  return iso(d);
+}
+function mesesCobro(c){
+  const ini = parseF(c.inicio); const out = [];
+  const desde = ini ? new Date(ini.getFullYear(), ini.getMonth(), 1) : new Date(hoy().getFullYear(), hoy().getMonth() - 3, 1);
+  const fin = parseF(c.fin);
+  const hasta = new Date(hoy().getFullYear(), hoy().getMonth() + 1, 1);
+  for(let d = new Date(desde); d <= hasta && out.length < 60; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)){
+    if(fin && d > fin) break;
+    out.push(mesKey(d));
+  }
+  return out;
+}
+const cobroDe = (cid, k) => D.cobros.find(x => x.contrato === cid && x.mes === k);
+function deuda(c){
+  if(c.estado === "Finalizado") return 0;
+  const actual = mesKey(new Date());
+  let ks = mesesCobro(c);
+  if(!c.inicio){ const reg = D.cobros.filter(x => x.contrato === c.id).map(x => x.mes).sort(); if(!reg.length) return 0; ks = ks.filter(k => k >= reg[0]); }
+  return ks.filter(k => k <= actual && !(cobroDe(c.id, k)?.estado === "Pagado")).length;
+}
+function alertasContrato(c){
+  const a = [];
+  if(c.estado === "Finalizado") return a;
+  if(!c.inicio || !c.fin) a.push(["warn","Faltan fechas"]);
+  const pa = proxAumento(c), dp = pa ? dias(pa) : null;
+  if(dp !== null && dp <= 30) a.push(["warn", dp <= 0 ? "Aumenta hoy" : "Aumento en " + dp + " días"]);
+  const df = dias(c.fin);
+  if(df !== null && df <= 60) a.push([df < 0 ? "bad" : "warn", df < 0 ? "Contrato vencido" : "Vence en " + df + " días"]);
+  const dd = deuda(c);
+  if(dd > 0) a.push(["bad", dd === 1 ? "Debe 1 mes" : "Debe " + dd + " meses"]);
+  return a;
+}
+const chipEstado = e => {
+  const t = { Disponible:"ok", "A estrenar":"ok", "En construcción":"", Reservado:"warn", Vendido:"gris", Alquilado:"gris", Pausado:"gris",
+              Vigente:"ok", "A renovar":"warn", Finalizado:"gris", Nuevo:"", "En seguimiento":"", Visitó:"warn", Negociando:"warn", Cerrado:"ok", Perdido:"gris",
+              Pagado:"ok", Pendiente:"warn", Cobrado:"ok" }[e];
+  return e ? `<span class="chip ${t ?? ""}">${esc(e)}</span>` : "";
+};
+
+/* ===== navegación ===== */
+function nav(){
+  const cuenta = { propiedades: D.props.filter(p => !/Vendido|Alquilado/.test(p.estado||"")).length, alquileres: D.contratos.filter(c => alertasContrato(c).length).length, agenda: D.agenda.filter(e => !e.hecho && dias(e.fecha) === 0).length };
+  $("nav").innerHTML = VISTAS.map(([id, t, d]) => `<a href="#${id}"${UI.ruta === id ? ' aria-current="page"' : ""}>${icono(d)}<span>${t}</span>${cuenta[id] ? `<span class="n">${cuenta[id]}</span>` : ""}</a>`).join("");
+}
+function ir(){
+  if(!YO) return;
+  const h = location.hash.slice(1);
+  UI.ruta = VISTAS.some(v => v[0] === h) ? h : "panel";
+  UI.q = ""; UI.f = "";
+  pintar();
+}
+addEventListener("hashchange", ir);
+
+/* ===== pintar ===== */
+function pintar(){
+  nav();
+  const v = { panel:vPanel, propiedades:vProps, alquileres:vAlq, clientes:vClientes, agenda:vAgenda, finanzas:vFin }[UI.ruta];
+  v();
+  
+}
+function cab(t, b, acciones){ $("titulo").textContent = t; $("bajada").textContent = b; $("acciones").innerHTML = acciones || ""; }
+
+function vPanel(){
+  const d = new Date();
+  cab("Hola" + (YO?.nombre ? ", " + YO.nombre.split(" ")[0] : ""), "Resumen de GLEF al " + d.getDate() + " de " + MESES[d.getMonth()] + ".", `<button class="btn" data-nuevo="agenda">Agendar</button>`);
+  const disp = D.props.filter(p => !/Vendido|Alquilado|Pausado/.test(p.estado||""));
+  const reserv = D.props.filter(p => p.estado === "Reservado").length;
+  const activos = D.contratos.filter(c => c.estado !== "Finalizado");
+  const alertas = activos.flatMap(c => alertasContrato(c).map(a => ({c, a})));
+  const mk = mesKey(d);
+  const mesMov = D.movs.filter(m => (m.fecha||"").startsWith(mk));
+  const sum = (arr, t, mon) => arr.filter(m => m.tipo === t && (m.moneda||"ARS") === mon).reduce((s, m) => s + num(m.monto), 0);
+  const ingA = sum(mesMov,"Ingreso","ARS"), gasA = sum(mesMov,"Gasto","ARS"), ingU = sum(mesMov,"Ingreso","USD");
+  const prox = D.agenda.filter(e => !e.hecho && dias(e.fecha) !== null && dias(e.fecha) >= 0).sort((a,b) => (a.fecha + (a.hora||"")).localeCompare(b.fecha + (b.hora||""))).slice(0, 6);
+  const seguir = D.clientes.filter(c => !/Cerrado|Perdido/.test(c.estado||"") && c.proximo && dias(c.proximo) <= 0);
+  const adm = activos.reduce((s, c) => { const k = c.moneda === "USD" ? "u" : "a"; s[k] += num(c.monto) * (num(c.comision) || 0) / 100; return s; }, {a:0, u:0});
+  $("vista").innerHTML = `
+  <div class="kpis">
+    <div class="kpi dest"><div class="l">Propiedades disponibles</div><div class="v">${disp.length}</div><div class="s">${reserv} reservada${reserv === 1 ? "" : "s"}</div></div>
+    <div class="kpi"><div class="l">Contratos administrados</div><div class="v">${activos.length}</div><div class="s">Comisión mensual ${plata(adm.a)}${adm.u ? " + " + plata(adm.u, "USD") : ""}</div></div>
+    <div class="kpi"><div class="l">Alertas de alquileres</div><div class="v" style="color:${alertas.length ? "var(--bad)" : "inherit"}">${alertas.length}</div><div class="s">Aumentos, vencimientos y deudas</div></div>
+    <div class="kpi"><div class="l">Caja de ${MESES[d.getMonth()]}</div><div class="v">${plata(ingA - gasA)}</div><div class="s">Ingresos ${plata(ingA)}${ingU ? " · " + plata(ingU, "USD") : ""}</div></div>
+  </div>
+  <div class="cols">
+    <section class="caja"><h2>Próximos en la agenda <a href="#agenda">Ver agenda</a></h2>
+      ${prox.length ? prox.map(e => { const f = parseF(e.fecha); return `<div class="item" data-edit="agenda:${esc(e.id)}" style="cursor:pointer"><div class="fecha"><b>${f.getDate()}</b><small>${MESES[f.getMonth()].slice(0,3)}</small></div><div class="txt"><b>${esc(e.titulo)}</b><small>${esc([e.hora, e.tipo, e.propiedad, e.cliente].filter(Boolean).join(" · "))}</small></div></div>`; }).join("") : `<p class="vacio">No hay nada agendado. Tocá «Agendar» para sumar una visita o tarea.</p>`}
+    </section>
+    <section class="caja"><h2>Alertas de alquileres <a href="#alquileres">Ver alquileres</a></h2>
+      ${alertas.length ? alertas.map(({c, a}) => `<div class="item"><div class="txt"><b>${esc(c.propiedad)}</b><small>${esc(c.inquilino || "Sin inquilino cargado")}</small></div>${`<span class="chip ${a[0]}">${esc(a[1])}</span>`}</div>`).join("") : `<p class="vacio">Todos los contratos están al día.</p>`}
+    </section>
+    <section class="caja"><h2>Clientes para contactar hoy <a href="#clientes">Ver clientes</a></h2>
+      ${seguir.length ? seguir.map(c => `<div class="item" data-edit="clientes:${esc(c.id)}" style="cursor:pointer"><div class="txt"><b>${esc(c.nombre)}</b><small>${esc([c.tipo, c.busca].filter(Boolean).join(" · "))}</small></div>${chipEstado(c.estado)}</div>`).join("") : `<p class="vacio">Nadie pendiente. Cargá la fecha de «Próximo contacto» en cada cliente y aparecen acá.</p>`}
+    </section>
+  </div>`;
+}
+
+function filtroBarra(opciones, ph){
+  return `<div class="barra"><input type="search" id="q" placeholder="${esc(ph)}" value="${esc(UI.q)}" aria-label="Buscar">${opciones ? `<div class="seg" role="group">${opciones.map(o => `<button type="button" data-f="${esc(o)}" aria-pressed="${UI.f === o || (!UI.f && o === "Todas") || (!UI.f && o === "Todos")}">${esc(o)}</button>`).join("")}</div>` : ""}</div>`;
+}
+const coincide = (o, campos) => !UI.q || campos.some(k => String(o[k] ?? "").toLowerCase().includes(UI.q.toLowerCase()));
+
+function vProps(){
+  cab("Propiedades", "Lo que cambies acá (precio, estado, textos) pasa a la web a la mañana siguiente.", `<button class="btn" data-nuevo="props">Nueva propiedad</button>`);
+  const F = ["Todas","Disponibles","Reservadas","Vendidas y alquiladas","Pausadas"];
+  const lista = D.props.filter(p => {
+    const e = p.estado || "";
+    const ok = !UI.f || UI.f === "Todas" || (UI.f === "Disponibles" && /Disponible|estrenar|construcción/.test(e)) || (UI.f === "Reservadas" && e === "Reservado") || (UI.f === "Vendidas y alquiladas" && /Vendido|Alquilado/.test(e)) || (UI.f === "Pausadas" && e === "Pausado");
+    return ok && coincide(p, ["titulo","zona","propietario","precio"]);
+  }).sort((a,b) => (a.orden ?? 99) - (b.orden ?? 99));
+  $("vista").innerHTML = filtroBarra(F, "Buscar por título, zona o propietario") + (lista.length ? `<div class="tabla scroll"><table class="stack"><thead><tr><th>Propiedad</th><th>Operación</th><th>Precio</th><th>Estado</th><th>Propietario</th><th>Web</th></tr></thead><tbody>${lista.map(p => `<tr data-edit="props:${esc(p.id)}"><td data-l="Propiedad"><b>${esc(p.titulo)}</b><small>${esc(p.zona)}</small></td><td data-l="Operación">${esc(p.operacion)}</td><td data-l="Precio" class="num">${esc(p.precio)}</td><td data-l="Estado">${chipEstado(p.estado)}</td><td data-l="Propietario">${esc(p.propietario)}</td><td data-l="Web">${p.enWeb === false ? '<span class="chip gris">No</span>' : (p.idweb ? `<a href="https://glefpropiedades.pages.dev/p/${encodeURIComponent(p.idweb)}/" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ver</a>` : '<span class="chip">Nueva</span>')}</td></tr>`).join("")}</tbody></table></div>` : `<p class="vacio">No hay propiedades con ese filtro.</p>`);
+}
+
+function vAlq(){
+  cab("Alquileres", "Contratos administrados, cobros mes a mes y próximos aumentos. Tocá un mes para marcarlo como cobrado.", `<button class="btn" data-nuevo="contratos">Nuevo contrato</button>`);
+  const F = ["Todos","Vigentes","A renovar","Con alertas","Finalizados"];
+  const lista = D.contratos.filter(c => {
+    const ok = !UI.f || UI.f === "Todos" || (UI.f === "Vigentes" && c.estado === "Vigente") || (UI.f === "A renovar" && c.estado === "A renovar") || (UI.f === "Con alertas" && alertasContrato(c).length) || (UI.f === "Finalizados" && c.estado === "Finalizado");
+    return ok && coincide(c, ["propiedad","inquilino","propietario"]);
+  }).sort((a,b) => (a.propiedad||"").localeCompare(b.propiedad||""));
+  const actual = mesKey(new Date());
+  $("vista").innerHTML = filtroBarra(F, "Buscar por propiedad, inquilino o propietario") + (lista.length ? lista.map(c => {
+    const pa = proxAumento(c), com = num(c.monto) * num(c.comision) / 100;
+    const meses = mesesCobro(c).slice(-12);
+    return `<article class="contrato">
+      <div class="cab"><div><h3>${esc(c.propiedad)}</h3><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${chipEstado(c.estado)}${alertasContrato(c).map(a => `<span class="chip ${a[0]}">${esc(a[1])}</span>`).join("")}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${waUrl(c.telInquilino) ? `<a class="btn chico sec" href="${waUrl(c.telInquilino)}" target="_blank" rel="noopener">WhatsApp inquilino</a>` : ""}<button class="btn chico sec" data-edit="contratos:${esc(c.id)}">Editar</button></div></div>
+      <div class="datos">
+        <div><span>Alquiler vigente</span>${plata(num(c.monto), c.moneda)}</div>
+        <div><span>Comisión GLEF</span>${c.comision ? plata(com, c.moneda) + " (" + esc(c.comision) + "%)" : "—"}</div>
+        <div><span>Neto propietario</span>${plata(num(c.monto) - com, c.moneda)}</div>
+        <div><span>Inquilino</span>${esc(c.inquilino || "—")}</div>
+        <div><span>Propietario</span>${esc(c.propietario || "—")}</div>
+        <div><span>Contrato</span>${c.inicio ? fLarga(c.inicio) + " al " + fLarga(c.fin) : "Sin fechas"}</div>
+        <div><span>Ajuste</span>${esc([c.indice, c.frecuencia ? "cada " + c.frecuencia + " meses" : ""].filter(Boolean).join(" ") || "—")}</div>
+        <div><span>Próximo aumento</span>${pa ? fLarga(pa) : "—"}</div>
+      </div>
+      ${c.notas ? `<p style="margin:8px 0 0;color:var(--muted);font-size:.92rem">${esc(c.notas)}</p>` : ""}
+      ${c.estado !== "Finalizado" ? `<div class="cobros">${meses.map(k => { const cb = cobroDe(c.id, k); const est = cb?.estado === "Pagado" ? "pagado" : k > actual ? "futuro" : "pendiente"; return `<button type="button" class="mes ${est}" data-cobro="${esc(c.id)}|${k}"><b>${mesTxt(k)}</b><small>${est === "pagado" ? "Cobrado" + (cb.fecha ? " " + fLarga(cb.fecha) : "") : est === "futuro" ? "Próximo" : "Pendiente"}</small></button>`; }).join("")}</div>` : ""}
+    </article>`;
+  }).join("") : `<p class="vacio">No hay contratos con ese filtro.</p>`);
+}
+
+function vClientes(){
+  cab("Clientes", "Interesados, compradores, inquilinos y propietarios. Cargá el próximo contacto y te aparece en el Panel ese día.", `<button class="btn" data-nuevo="clientes">Nuevo cliente</button>`);
+  const F = ["Todos","Nuevo","En seguimiento","Visitó","Negociando","Cerrado","Perdido"];
+  const lista = D.clientes.filter(c => (!UI.f || UI.f === "Todos" || c.estado === UI.f) && coincide(c, ["nombre","tel","busca","interes","notas"]))
+    .sort((a,b) => (a.proximo || "9999").localeCompare(b.proximo || "9999"));
+  $("vista").innerHTML = filtroBarra(F, "Buscar por nombre, teléfono o qué busca") + (lista.length ? `<div class="tabla scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Busca u ofrece</th><th>Etapa</th><th>Próximo contacto</th><th></th></tr></thead><tbody>${lista.map(c => { const dp = dias(c.proximo); return `<tr data-edit="clientes:${esc(c.id)}"><td data-l="Cliente"><b>${esc(c.nombre)}</b><small>${esc([c.tipo, c.origen].filter(Boolean).join(" · "))}</small></td><td data-l="Busca">${esc(c.busca)}${c.presupuesto ? `<small style="display:block">${esc(c.presupuesto)}</small>` : ""}</td><td data-l="Etapa">${chipEstado(c.estado)}</td><td data-l="Próximo">${c.proximo ? `<span class="chip ${dp < 0 ? "bad" : dp === 0 ? "warn" : ""}">${fLarga(c.proximo)}</span>` : ""}</td><td data-l="">${waUrl(c.tel) ? `<a class="btn chico sec" href="${waUrl(c.tel)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">WhatsApp</a>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="vacio">${D.clientes.length ? "No hay clientes con ese filtro." : "Todavía no cargaste clientes. Tocá «Nuevo cliente» cada vez que te escriba un interesado."}</p>`);
+}
+
+function vAgenda(){
+  const [y, m] = UI.mesCal.split("-").map(Number);
+  cab("Agenda", "Visitas, firmas, reuniones y tareas. Tocá un día para agendar.", `<button class="btn" data-nuevo="agenda">Agendar</button>`);
+  const primero = new Date(y, m-1, 1), ini = new Date(y, m-1, 1 - ((primero.getDay() + 6) % 7));
+  const celdas = Array.from({length:42}, (_, i) => new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i));
+  const hoyI = iso(hoy());
+  const pend = D.agenda.filter(e => !e.hecho && e.tipo === "Tarea").sort((a,b) => (a.fecha||"").localeCompare(b.fecha||""));
+  $("vista").innerHTML = `
+  <div class="barra"><button class="btn sec chico" data-mes="-1" aria-label="Mes anterior">‹</button><h2 style="font-size:1.3rem;text-transform:capitalize;min-width:10em;text-align:center">${MESES[m-1]} ${y}</h2><button class="btn sec chico" data-mes="1" aria-label="Mes siguiente">›</button><button class="btn sec chico" data-mes="0">Hoy</button></div>
+  <div class="cal">${["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(n => `<div class="dn">${n}</div>`).join("")}
+  ${celdas.map(d => { const k = iso(d); const evs = D.agenda.filter(e => e.fecha === k).sort((a,b) => (a.hora||"").localeCompare(b.hora||"")); return `<div class="dia${d.getMonth() !== m-1 ? " otro" : ""}${k === hoyI ? " hoy" : ""}" data-dia="${k}" role="button" tabindex="0" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}"><span class="d">${d.getDate()}</span>${evs.map(e => `<span class="ev ${e.tipo === "Visita" ? "visita" : e.tipo === "Firma" ? "firma" : ""}${e.hecho ? " hecho" : ""}" data-edit="agenda:${esc(e.id)}">${esc((e.hora ? e.hora + " " : "") + e.titulo)}</span>`).join("")}</div>`; }).join("")}
+  </div>
+  <section class="caja" style="margin-top:20px"><h2>Tareas pendientes</h2>${pend.length ? pend.map(e => `<div class="item"><label style="display:flex;gap:12px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" data-hecho="${esc(e.id)}" style="width:22px;height:22px;margin-top:2px"><span class="txt"><b>${esc(e.titulo)}</b><small>${esc([fLarga(e.fecha), e.propiedad, e.cliente].filter(Boolean).join(" · "))}</small></span></label><button class="btn chico sec" data-edit="agenda:${esc(e.id)}">Editar</button></div>`).join("") : `<p class="vacio">Sin tareas pendientes.</p>`}</section>`;
+}
+
+function vFin(){
+  const [y, m] = UI.mesFin.split("-").map(Number);
+  cab("Finanzas", "Ingresos y gastos de GLEF en pesos y dólares.", `<button class="btn" data-nuevo="movs">Nuevo movimiento</button>`);
+  const delMes = D.movs.filter(x => (x.fecha||"").startsWith(UI.mesFin)).sort((a,b) => (b.fecha||"").localeCompare(a.fecha||""));
+  const tot = (t, mon, est) => delMes.filter(x => x.tipo === t && (x.moneda||"ARS") === mon && (!est || (x.estado||"Cobrado") === est)).reduce((s, x) => s + num(x.monto), 0);
+  const iA = tot("Ingreso","ARS","Cobrado"), gA = tot("Gasto","ARS"), iU = tot("Ingreso","USD","Cobrado"), gU = tot("Gasto","USD");
+  const pendA = D.movs.filter(x => x.tipo === "Ingreso" && x.estado === "Pendiente");
+  const cats = {}; delMes.filter(x => (x.moneda||"ARS") === "ARS").forEach(x => { const k = (x.tipo === "Gasto" ? "g:" : "i:") + (x.categoria || "Otros"); cats[k] = (cats[k] || 0) + num(x.monto); });
+  const max = Math.max(1, ...Object.values(cats));
+  $("vista").innerHTML = `
+  <div class="barra"><button class="btn sec chico" data-mesf="-1" aria-label="Mes anterior">‹</button><h2 style="font-size:1.3rem;text-transform:capitalize;min-width:10em;text-align:center">${MESES[m-1]} ${y}</h2><button class="btn sec chico" data-mesf="1" aria-label="Mes siguiente">›</button></div>
+  <div class="kpis">
+    <div class="kpi dest"><div class="l">Saldo del mes</div><div class="v">${plata(iA - gA)}</div><div class="s">${iU || gU ? plata(iU - gU, "USD") + " en dólares" : "Solo pesos"}</div></div>
+    <div class="kpi"><div class="l">Ingresos cobrados</div><div class="v" style="color:var(--ok)">${plata(iA)}</div><div class="s">${iU ? plata(iU, "USD") : ""}</div></div>
+    <div class="kpi"><div class="l">Gastos</div><div class="v" style="color:var(--bad)">${plata(gA)}</div><div class="s">${gU ? plata(gU, "USD") : ""}</div></div>
+    <div class="kpi"><div class="l">Por cobrar (todos los meses)</div><div class="v">${pendA.length}</div><div class="s">${plata(pendA.filter(x => (x.moneda||"ARS") === "ARS").reduce((s,x) => s + num(x.monto), 0))}${pendA.some(x => x.moneda === "USD") ? " + " + plata(pendA.filter(x => x.moneda === "USD").reduce((s,x) => s + num(x.monto), 0), "USD") : ""}</div></div>
+  </div>
+  <div class="cols" style="margin-bottom:18px">
+    <section class="caja"><h2>En qué se fue y de dónde vino (pesos)</h2>${Object.keys(cats).length ? `<div class="barras">${Object.entries(cats).sort((a,b) => b[1] - a[1]).map(([k, v]) => `<div class="fila-b"><span>${esc(k.slice(2))}</span><span class="t"><i class="${k[0] === "g" ? "g" : ""}" style="width:${(v / max * 100).toFixed(1)}%"></i></span><b>${plata(v)}</b></div>`).join("")}</div>` : `<p class="vacio">Sin movimientos en pesos este mes.</p>`}</section>
+  </div>
+  ${delMes.length ? `<div class="tabla scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Estado</th><th style="text-align:right">Monto</th></tr></thead><tbody>${delMes.map(x => `<tr data-edit="movs:${esc(x.id)}"><td data-l="Fecha">${fLarga(x.fecha)}</td><td data-l="Concepto"><b>${esc(x.concepto)}</b><small>${esc(x.propiedad)}</small></td><td data-l="Categoría">${esc(x.categoria)}</td><td data-l="Estado">${chipEstado(x.estado || "Cobrado")}</td><td data-l="Monto" class="num" style="color:${x.tipo === "Gasto" ? "var(--bad)" : "var(--ok)"};font-weight:700">${x.tipo === "Gasto" ? "−" : "+"}${plata(num(x.monto), x.moneda)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="vacio">No hay movimientos en ${MESES[m-1]}. Cargá comisiones, honorarios y gastos con «Nuevo movimiento».</p>`}`;
+}
+
+/* ===== formulario ===== */
+let abierto = null;
+function abrir(col, id, base){
+  const e = ESQ[col]; const doc = id ? D[col].find(x => x.id === id) : null;
+  const v = Object.assign({}, base || {}, doc || {});
+  if(!doc){ if(col === "props"){ v.enWeb ??= true; v.estado ??= "Disponible"; v.operacion ??= "Venta"; } if(col === "contratos"){ v.estado ??= "Vigente"; v.comision ??= 8; v.moneda ??= "ARS"; v.diaVto ??= 10; } if(col === "clientes"){ v.estado ??= "Nuevo"; v.ultimo ??= iso(hoy()); } if(col === "agenda"){ v.fecha ??= iso(hoy()); v.tipo ??= "Visita"; } if(col === "movs"){ v.fecha ??= iso(hoy()); v.tipo ??= "Ingreso"; v.moneda ??= "ARS"; v.estado ??= "Cobrado"; } }
+  abierto = { col, id: doc ? id : null };
+  const campo = ([k, l, t, o]) => {
+    const val = Array.isArray(v[k]) ? (t === "textarea" ? v[k].join("\n") : v[k].join(", ")) : (v[k] ?? "");
+    const at = `id="f-${k}" name="${k}"${o.req ? " required" : ""}${o.ph ? ` placeholder="${esc(o.ph)}"` : ""}`;
+    if(t === "check") return `<label class="full chk"><input type="checkbox" ${at}${v[k] ? " checked" : ""}> ${esc(l)}</label>`;
+    const inp = t === "select" ? `<select ${at}><option value=""></option>${(val && !o.op.includes(val) ? [val, ...o.op] : o.op).map(x => `<option${x === val ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`
+      : t === "textarea" ? `<textarea ${at}>${esc(val)}</textarea>`
+      : `<input type="${t === "number" ? "text" : t}" ${t === "number" ? 'inputmode="decimal"' : ""} ${at} value="${esc(val)}">`;
+    return `<label class="${o.full ? "full" : ""}">${esc(l)}${inp}</label>`;
+  };
+  $("capa").innerHTML = `<div class="velo" id="velo"><form class="modal" id="form" novalidate><h2>${doc ? "Editar" : "Nuevo"}: ${esc(e.titulo.toLowerCase())}</h2>
+    ${col === "props" ? `<p class="ayuda">Precio, estado y textos se publican en la web a la mañana siguiente. Para sumar o cambiar fotos, mandáselas a Claude por el chat.</p>` : ""}
+    <div class="form">${e.campos.map(campo).join("")}</div>
+    <div class="pies">${doc ? `<button type="button" class="btn peligro" id="borrar">Borrar</button>` : "<span></span>"}<div><button type="button" class="btn sec" id="cancelar">Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form></div>`;
+  $("velo").addEventListener("click", ev => { if(ev.target.id === "velo") cerrar(); });
+  $("cancelar").onclick = cerrar;
+  if(doc) $("borrar").onclick = () => borrar(col, id);
+  $("form").addEventListener("submit", guardar);
+  setTimeout(() => $("form").querySelector("input,select,textarea")?.focus(), 30);
+}
+function cerrar(){ $("capa").innerHTML = ""; abierto = null; }
+addEventListener("keydown", e => { if(e.key === "Escape" && abierto && !abierto.auth && !abierto.modal) cerrar(); });
+
+async function guardar(ev){
+  ev.preventDefault();
+  const { col, id } = abierto; const e = ESQ[col];
+  const data = {};
+  for(const [k, l, t, o] of e.campos){
+    const el = $("f-" + k);
+    let val = t === "check" ? el.checked : el.value.trim();
+    if(o.req && !val){ el.focus(); avisar("Completá «" + l + "»."); return; }
+    if(t === "number") val = val === "" ? "" : num(val);
+    if(col === "props" && k === "specs") val = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
+    if(col === "props" && k === "descripcion") val = val ? val.split("\n").map(s => s.trim()).filter(Boolean) : [];
+    data[k] = val;
+  }
+  const docId = id || nuevoId(col.slice(0, 3));
+  const prev = id ? D[col].find(x => x.id === id) : null;
+  const final = Object.assign({}, prev ? stripId(prev) : {}, data, { editado: new Date().toISOString() });
+  if(col === "props" && !id) final.nueva = true;
+  cerrar();
+  await escribir(col, docId, final, prev ? stripId(prev) : null);
+}
+const stripId = o => { const c = Object.assign({}, o); delete c.id; delete c.actualizado; delete c.por; return c; };
+
+/* ===== base de datos (API propia) ===== */
+let ultimo = null, YO = null;
+async function api(ruta, opts = {}){
+  const r = await fetch("/api/" + ruta, { method: opts.method || "GET", headers: Object.assign({ "x-glef": "1" }, opts.body !== undefined ? { "content-type": "application/json" } : {}), body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined, credentials: "same-origin" });
+  let d = null; try{ d = await r.json(); }catch{}
+  if(r.status === 401 && ruta !== "login" && YO){ YO = null; pantallaAuth("login", "Tu sesión venció. Volvé a ingresar."); }
+  if(!r.ok) throw new Error(d?.error || ("Error " + r.status));
+  return d;
+}
+const ponerLocal = (col, id, data) => { const i = D[col].findIndex(x => x.id === id); const doc = Object.assign({ id }, data); if(i >= 0) D[col][i] = doc; else D[col].push(doc); };
+const sacarLocal = (col, id) => { D[col] = D[col].filter(x => x.id !== id); };
+async function escribir(col, id, data, antes){
+  try{
+    await api("doc/" + col + "/" + encodeURIComponent(id), { method: "PUT", body: { data } });
+    ponerLocal(col, id, data); ultimo = { col, id, antes };
+    if(!abierto) pintar();
+    avisar("Guardado", antes !== undefined);
+  }catch(err){ avisar("No se pudo guardar: " + err.message); }
+}
+async function borrar(col, id){
+  const prev = D[col].find(x => x.id === id);
+  if(!prev) return;
+  const btn = $("borrar");
+  if(btn && btn.dataset.seguro !== "1"){ btn.dataset.seguro = "1"; btn.textContent = "Tocá de nuevo para borrar"; return; }
+  cerrar();
+  try{ await api("doc/" + col + "/" + encodeURIComponent(id), { method: "DELETE" }); sacarLocal(col, id); ultimo = { col, id, antes: stripId(prev) }; pintar(); avisar("Borrado", true); }
+  catch(err){ avisar("No se pudo borrar: " + err.message); }
+}
+async function deshacer(){
+  if(!ultimo) return;
+  const { col, id, antes } = ultimo; ultimo = null;
+  try{
+    if(antes){ await api("doc/" + col + "/" + encodeURIComponent(id), { method: "PUT", body: { data: antes } }); ponerLocal(col, id, antes); }
+    else { await api("doc/" + col + "/" + encodeURIComponent(id), { method: "DELETE" }); sacarLocal(col, id); }
+    pintar(); avisar("Listo, deshecho.");
+  }catch(err){ avisar("No se pudo deshacer."); }
+}
+async function recargar(){
+  try{
+    const d = await api("datos");
+    for(const c of Object.keys(D)) D[c] = d[c] || [];
+    listo = true;
+    $("sync").textContent = "Guardado en la nube";
+    if(!abierto) pintar(); else nav();
+  }catch(err){ if(YO) $("sync").textContent = "No se pudieron cargar los datos: " + err.message; }
+}
+let tAviso;
+function avisar(t, conDeshacer){
+  $("aviso").innerHTML = `<div class="aviso" role="status">${esc(t)}${conDeshacer && ultimo ? `<button type="button" id="undo">Deshacer</button>` : ""}</div>`;
+  if($("undo")) $("undo").onclick = deshacer;
+  clearTimeout(tAviso); tAviso = setTimeout(() => $("aviso").innerHTML = "", 5000);
+}
+
+async function toggleCobro(cid, k){
+  const c = D.contratos.find(x => x.id === cid); if(!c) return;
+  const cb = cobroDe(cid, k); const id = cb ? cb.id : "cob-" + cid + "-" + k;
+  const pagado = cb?.estado === "Pagado";
+  await escribir("cobros", id, { contrato: cid, mes: k, estado: pagado ? "Pendiente" : "Pagado", monto: pagado ? (cb.monto ?? "") : num(c.monto), moneda: c.moneda || "ARS", fecha: pagado ? "" : iso(hoy()) }, cb ? stripId(cb) : null);
+}
+
+/* ===== eventos ===== */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-nuevo],[data-edit],[data-f],[data-cobro],[data-mes],[data-mesf],[data-dia]");
+  if(!t || t.closest(".velo") && !t.matches("button")) return;
+  if(t.dataset.nuevo) return abrir(t.dataset.nuevo);
+  if(t.dataset.edit){ e.stopPropagation(); const [c, id] = t.dataset.edit.split(":"); return abrir(c, id); }
+  if(t.dataset.f){ UI.f = t.dataset.f; return pintar(); }
+  if(t.dataset.cobro){ const [c, k] = t.dataset.cobro.split("|"); return toggleCobro(c, k); }
+  if(t.dataset.mes !== undefined){ const n = +t.dataset.mes; const [y, m] = UI.mesCal.split("-").map(Number); UI.mesCal = n === 0 ? mesKey(new Date()) : mesKey(new Date(y, m - 1 + n, 1)); return pintar(); }
+  if(t.dataset.mesf !== undefined){ const [y, m] = UI.mesFin.split("-").map(Number); UI.mesFin = mesKey(new Date(y, m - 1 + +t.dataset.mesf, 1)); return pintar(); }
+  if(t.dataset.dia) return abrir("agenda", null, { fecha: t.dataset.dia });
+});
+document.addEventListener("keydown", e => { const t = e.target.closest?.("[data-dia]"); if(t && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); abrir("agenda", null, { fecha: t.dataset.dia }); } });
+document.addEventListener("input", e => { if(e.target.id === "q"){ UI.q = e.target.value; const pos = e.target.selectionStart; pintar(); const q = $("q"); if(q){ q.focus(); q.setSelectionRange(pos, pos); } } });
+document.addEventListener("change", async e => {
+  const id = e.target.dataset?.hecho; if(!id) return;
+  const ev = D.agenda.find(x => x.id === id); if(!ev) return;
+  await escribir("agenda", id, Object.assign(stripId(ev), { hecho: true }), stripId(ev));
+});
+
+/* ===== cuentas ===== */
+function pantallaAuth(modo, msg, extra){
+  const t = {
+    setup: ["Bienvenido al panel de GLEF", "Creá tu usuario. Vas a ser el administrador y después podés invitar a tu equipo.", "Crear mi usuario"],
+    login: ["Ingresar", "Panel de gestión de GLEF.", "Ingresar"],
+    inv: ["Creá tu contraseña", "Te invitaron al panel de GLEF" + (extra?.email ? " con el mail " + extra.email : "") + ".", "Crear contraseña y entrar"]
+  }[modo];
+  $("capa").innerHTML = `<div class="auth"><form id="fauth" novalidate><span class="marca2">GLEF</span><h1>${esc(t[0])}</h1><p>${esc(msg || t[1])}</p>
+    ${modo === "setup" ? `<label>Tu nombre<input id="a-nombre" autocomplete="name" required></label>` : ""}
+    ${modo !== "inv" ? `<label>Mail<input id="a-email" type="email" autocomplete="username" required></label>` : ""}
+    <label>Contraseña${modo === "login" ? "" : " (mínimo 8 caracteres)"}<input id="a-pass" type="password" autocomplete="${modo === "login" ? "current-password" : "new-password"}" required></label>
+    <div class="err" id="a-err" role="alert"></div>
+    <button class="btn" type="submit">${esc(t[2])}</button></form></div>`;
+  abierto = { auth: true };
+  $("fauth").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const b = { email: $("a-email")?.value.trim(), password: $("a-pass").value, nombre: $("a-nombre")?.value.trim() };
+    const boton = ev.target.querySelector("button"); boton.disabled = true;
+    try{
+      if(modo === "setup") await api("setup", { method: "POST", body: b });
+      else if(modo === "login") await api("login", { method: "POST", body: b });
+      else { await api("invitacion/" + extra.token, { method: "POST", body: { password: b.password } }); history.replaceState(null, "", location.pathname); }
+      $("capa").innerHTML = ""; abierto = null;
+      await entrar();
+    }catch(err){ $("a-err").textContent = err.message; boton.disabled = false; }
+  });
+  setTimeout(() => $("fauth")?.querySelector("input")?.focus(), 30);
+}
+function pintarCuenta(){
+  $("yo").textContent = YO ? (YO.nombre || YO.email) : "";
+  $("cuenta").innerHTML = YO ? `${YO.rol === "admin" ? `<button type="button" id="b-usu">Usuarios</button>` : ""}<button type="button" id="b-pass">Contraseña</button><button type="button" id="b-salir">Salir</button>` : "";
+  if($("b-usu")) $("b-usu").onclick = verUsuarios;
+  $("b-pass").onclick = cambiarPass;
+  $("b-salir").onclick = async () => { try{ await api("logout", { method: "POST" }); }catch{} location.reload(); };
+}
+async function verUsuarios(){
+  let d; try{ d = await api("usuarios"); }catch(err){ return avisar(err.message); }
+  $("capa").innerHTML = `<div class="velo" id="velo"><div class="modal"><h2>Usuarios del panel</h2>
+    <div class="lista-u">${d.usuarios.map(u => `<div><span><b>${esc(u.nombre || u.email)}</b><br><small>${esc(u.email)} · ${u.rol === "admin" ? "Administrador" : "Equipo"}</small></span>${u.email !== YO.email ? `<button class="btn chico peligro" data-quitar="${esc(u.email)}">Quitar</button>` : ""}</div>`).join("")}
+    ${d.invitaciones.map(u => `<div><span><b>${esc(u.nombre || u.email)}</b><br><small>${esc(u.email)} · Invitación pendiente</small></span></div>`).join("")}</div>
+    <form id="finv" class="form" novalidate><label>Nombre<input id="i-nombre"></label><label>Mail<input id="i-email" type="email" required></label>
+    <label>Permisos<select id="i-rol"><option value="equipo">Equipo: carga y edita todo</option><option value="admin">Administrador: además maneja usuarios</option></select></label>
+    <label style="align-self:end"><button class="btn" type="submit">Crear link de invitación</button></label></form>
+    <div id="inv-res" style="margin-top:14px"></div>
+    <h2 style="font-size:1.1rem;margin:22px 0 8px">Importar datos</h2><p class="ayuda" style="margin:0 0 8px">Para cargar un archivo de datos que te pase Claude (.json).</p><input type="file" id="imp" accept=".json,application/json">
+    <div class="pies"><span></span><div><button type="button" class="btn sec" id="cancelar">Cerrar</button></div></div></div></div>`;
+  abierto = { modal: true };
+  $("cancelar").onclick = cerrar;
+  $("velo").addEventListener("click", ev => { if(ev.target.id === "velo") cerrar(); });
+  document.querySelectorAll("[data-quitar]").forEach(b => b.onclick = async () => {
+    if(b.dataset.seguro !== "1"){ b.dataset.seguro = "1"; b.textContent = "Tocá para confirmar"; return; }
+    try{ await api("usuarios/" + encodeURIComponent(b.dataset.quitar), { method: "DELETE" }); verUsuarios(); }catch(err){ avisar(err.message); }
+  });
+  $("imp").onchange = async ev => {
+    const f = ev.target.files[0]; if(!f) return;
+    try{ const d = JSON.parse(await f.text()); const r = await api("importar", { method: "POST", body: { docs: d.docs || [] } }); cerrar(); await recargar(); avisar("Importados " + r.importados + " registros"); }
+    catch(err){ avisar("No se pudo importar: " + err.message); }
+  };
+  $("finv").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try{
+      const nombre = $("i-nombre").value.trim();
+      const r = await api("invitar", { method: "POST", body: { email: $("i-email").value.trim(), nombre, rol: $("i-rol").value } });
+      const link = location.origin + "/panel/#inv=" + r.token;
+      const texto = "Hola" + (nombre ? " " + nombre : "") + ", te invito al panel de GLEF. Entrá a este link y creá tu contraseña (vence en 7 días): " + link;
+      $("inv-res").innerHTML = `<p class="ayuda" style="margin:0 0 8px">Mandale este link. Sirve una sola vez y vence en 7 días.</p><div class="link-inv">${esc(link)}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn chico" type="button" id="copiar">Copiar link</button><a class="btn chico sec" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">Mandar por WhatsApp</a></div>`;
+      $("copiar").onclick = () => navigator.clipboard?.writeText(link).then(() => avisar("Link copiado"), () => avisar("No se pudo copiar, seleccionalo a mano."));
+    }catch(err){ avisar(err.message); }
+  });
+}
+function cambiarPass(){
+  $("capa").innerHTML = `<div class="velo" id="velo"><form class="modal" id="fpass" novalidate><h2>Cambiar contraseña</h2><div class="form">
+    <label class="full">Contraseña actual<input id="p-act" type="password" autocomplete="current-password"></label>
+    <label class="full">Nueva contraseña (mínimo 8 caracteres)<input id="p-nue" type="password" autocomplete="new-password"></label></div>
+    <div class="pies"><span></span><div><button type="button" class="btn sec" id="cancelar">Cancelar</button><button class="btn" type="submit">Cambiar</button></div></div></form></div>`;
+  abierto = { modal: true };
+  $("cancelar").onclick = cerrar;
+  $("fpass").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try{ await api("password", { method: "POST", body: { actual: $("p-act").value, nueva: $("p-nue").value } }); cerrar(); avisar("Contraseña cambiada"); }
+    catch(err){ avisar(err.message); }
+  });
+}
+
+/* ===== arranque ===== */
+let poll;
+async function entrar(){
+  let est;
+  try{ est = await api("estado"); }
+  catch(err){ $("sync").textContent = err.message; $("vista").innerHTML = `<p class="vacio">${esc(err.message)}</p>`; return; }
+  const inv = (location.hash.match(/inv=([a-f0-9]{64})/) || [])[1];
+  if(inv && !est.usuario){
+    try{ const d = await api("invitacion/" + inv); return pantallaAuth("inv", null, { token: inv, email: d.email }); }
+    catch(err){ return pantallaAuth(est.configurado ? "login" : "setup", err.message); }
+  }
+  if(!est.configurado) return pantallaAuth("setup");
+  if(!est.usuario) return pantallaAuth("login");
+  YO = est.usuario;
+  if(inv) history.replaceState(null, "", location.pathname);
+  pintarCuenta();
+  ir();
+  await recargar();
+  clearInterval(poll);
+  poll = setInterval(() => { if(document.visibilityState === "visible" && YO && !abierto) recargar(); }, 30000);
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && YO && !abierto) recargar(); });
+addEventListener("keydown", e => { if(e.key === "Escape" && abierto?.modal) cerrar(); });
+entrar();
+}
+</script>
+</body>
+</html>

@@ -1627,6 +1627,22 @@ document.getElementById("wa-opts").innerHTML = MOTIVOS.map(([t,m,d]) => `<a clas
 
 document.getElementById("hero-n-prop").textContent = PROPIEDADES.filter(p => !esVendido(p)).length;
 document.getElementById("hero-n-obras").textContent = OBRAS.length;
+/* Cambios en vivo desde el Panel GLEF: precio, estado y textos al instante. */
+fetch("/api/public/props").then(r => r.ok ? r.json() : null).then(d => {
+  if(!d || !Array.isArray(d.props)) return;
+  const campos = ["titulo","operacion","tipo","estado","zona","precio","precioNota","specs","descripcion"];
+  let cambio = false;
+  for(const q of d.props){
+    const p = PROPIEDADES.find(x => x.id === q.idweb); if(!p) continue;
+    for(const k of campos) if(q[k] !== undefined && JSON.stringify(q[k]) !== JSON.stringify(p[k])){ p[k] = q[k]; cambio = true; }
+  }
+  for(const id of d.ocultas || []){ const i = PROPIEDADES.findIndex(x => x.id === id); if(i >= 0){ PROPIEDADES.splice(i, 1); cambio = true; } }
+  if(!cambio) return;
+  const b = document.querySelector(".filtros button[aria-pressed=true]");
+  render(b ? b.dataset.f : undefined);
+  document.getElementById("hero-n-prop").textContent = PROPIEDADES.filter(p => !esVendido(p)).length;
+}).catch(() => {});
+
 document.getElementById("obras-n").textContent = OBRAS.length + (OBRAS.length === 1 ? " obra" : " obras");
 document.getElementById("obras-list").innerHTML = OBRAS.map(o => `
   <button type="button" class="obra" data-open="${esc(o.id)}">
