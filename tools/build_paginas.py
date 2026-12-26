@@ -84,8 +84,10 @@ EXTRA_CSS = """
 .faq details{border:1.5px solid var(--line);border-radius:var(--r-md);background:#fff;padding:4px 20px}
 .faq summary{cursor:pointer;font:600 1.08rem var(--display);padding:14px 0}
 .faq p{margin:0 0 16px;color:#2B3650;max-width:68ch}
-.top .brand img{height:42px}
-.pag nav.links .btn-brass{display:inline-flex}
+.pag-hero .eyebrow{color:var(--azul-claro);font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.pag-hero h1 em{color:var(--azul-claro)}
+.nota-l .dato{color:var(--azul);font-weight:600}
+@media(max-width:960px){.pag .top nav.links{display:none}.pag .top .cta{display:inline-flex}}
 """
 
 def pagina(s, titulo, desc, canon, cuerpo, ld=None, scripts=""):
@@ -108,26 +110,28 @@ def pagina(s, titulo, desc, canon, cuerpo, ld=None, scripts=""):
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{SITE}/obras/duplex-manantiales-1-portada.jpg">
-<link rel="icon" type="image/png" href="/logo-glef.png">
+<link rel="icon" type="image/png" href="/logo-glef-azul.png">
 {fuentes}
 <style>{css_sitio(s)}{EXTRA_CSS}</style>
 {ld_tag}
 </head>
 <body class="pag">
-<header class="top"><div class="wrap">
-  <a class="brand" href="/"><img src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"></a>
+<header class="top solido"><div class="wrap">
+  <a class="brand" href="/"><img class="bl" src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"><img class="az" src="/logo-glef-azul.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"></a>
   <nav class="links">
-    <a class="hide-sm" href="/#propiedades">Propiedades</a>
-    <a class="hide-sm" href="/mercado/">Mercado</a>
-    <a class="hide-sm" href="/calculadora-alquiler/">Calculadora</a>
-    <a class="hide-sm" href="/#vender">Vendé tu propiedad</a>
-    <a class="btn btn-brass" href="/#contacto">Contacto</a>
+    <a href="/#propiedades">Propiedades</a>
+    <a href="/#desarrollos">Desarrollos</a>
+    <a href="/mercado/">Mercado</a>
+    <a href="/calculadora-alquiler/">Calculadora</a>
+    <a href="/#vender">Vendé tu propiedad</a>
   </nav>
+  <a class="cta" href="/#contacto">Escribinos</a>
 </div></header>
 <main>
 {cuerpo}
 </main>
 <a class="wa-float" href="{esc(wa('Hola, quiero hacer una consulta'))}" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span></a>
+<div class="banda"><div class="k">CONSULTAS POR WHATSAPP</div><a href="https://wa.me/5493513083830" target="_blank" rel="noopener">351 308-3830</a><small>@glef.propiedades · Mat. CPI 8518</small></div>
 <footer><div class="wrap"><img src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"><span>Lorenzo Ghione · Martillero Público y Corredor Inmobiliario · CPI N° 8518 · Córdoba, Argentina</span></div></footer>
 {scripts}
 </body>
@@ -248,18 +252,18 @@ FAQ = [
 ]
 
 def build_calculadora(s):
-    a = s.index('<section id="calculadora">'); b = s.index("</section>", a) + len("</section>")
-    sec = s[a:b]
+    src = open(os.path.join(ROOT, "tools", "calculadora_src.html"), encoding="utf-8").read()
+    a = src.index('<section id="calculadora">'); b = src.index("</section>", a) + len("</section>")
+    sec = src[a:b]
+    calc_css = re.search(r'<style id="calc-css">(.*?)</style>', src, re.S).group(1)
     sec = re.sub(r'\s*<a href="calculadora-alquiler/"[^>]*>.*?</a>', "", sec, count=1, flags=re.S)
     sec = re.sub(r'<div class="sec-head">\s*<div>.*?</div>\s*<p class="merc-act">.*?</p>\s*</div>', "", sec, count=1, flags=re.S)
     def bloque_js(nombre):
         m = re.search(r"const %s = .*?;\n" % nombre, s, re.S); return m.group(0)
-    i = s.index("/* ===== calculadora de alquileres ===== */")
-    j = s.index("})();", i) + len("})();")
-    calc_js = s[i:j]
+    calc_js = re.search(r'<script id="calc-js">(.*?)</script>', src, re.S).group(1)
     cfg = re.search(r"const CONFIG = \{.*?\};", s, re.S).group(0)
     helpers = "\n".join(re.search(r"const %s = .*?;\n" % n, s).group(0) for n in ("esc", "waLink", "waAdmin"))
-    scripts = "<script>\n" + cfg + "\n" + bloque_js("IPC") + bloque_js("ICL") + bloque_js("CASA") + helpers + calc_js + "\n</script>"
+    scripts = "<style>" + calc_css + "</style>\n<script>\n" + cfg + "\n" + bloque_js("IPC") + bloque_js("ICL") + bloque_js("CASA") + helpers + calc_js + "\n</script>"
     faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(r)}</p></details>" for q, r in FAQ)
     url = f"{SITE}/calculadora-alquiler/"
     titulo = "Calculadora de aumento de alquiler: IPC, ICL y Casa Propia"

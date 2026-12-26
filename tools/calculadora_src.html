@@ -1,0 +1,192 @@
+<!-- Fuente de la calculadora: build_paginas.py arma calculadora-alquiler/ con esto. Los índices IPC/ICL/CASA se leen de index.html. -->
+<style id="calc-css">
+/* calculadora */
+#calculadora{background:#fff}
+.calc{display:grid;grid-template-columns:.85fr 1.15fr;gap:36px;align-items:start}
+.calc-form{display:grid;gap:16px;min-width:0;background:var(--cielo);border-radius:var(--r-lg);padding:28px}
+.calc-form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.calc-form label{display:grid;gap:6px;font-size:.92rem;font-weight:600}
+.calc-form input,.calc-form select{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;width:100%}
+.calc-nota{margin:0;font-size:.88rem;color:var(--muted)}
+.calc-res{border:1.5px solid var(--line);border-radius:var(--r-lg);background:#fff;padding:28px;display:grid;gap:20px;min-width:0}
+.calc-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.calc-res .cat{font:600 .9rem var(--body);color:var(--muted)}
+.calc-big{font:700 clamp(2.1rem,4.6vw,3rem)/1.05 var(--display);letter-spacing:-.03em;color:var(--brand);font-variant-numeric:tabular-nums}
+.calc-big2{color:var(--ink)}
+.calc-next{font:600 1.1rem var(--display);margin-top:6px}
+.calc-res .btn{justify-self:start}
+.calc-ley{font-size:.9rem;color:var(--muted)}
+.calc-ley summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.calc-ley p{margin:8px 0 0}
+.calc-tabla{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:var(--r-sm)}
+.calc-tabla table{width:100%;border-collapse:collapse;font-size:.9rem}
+.calc-tabla th{position:sticky;top:0;background:var(--cielo);text-align:left;font:600 .82rem var(--body);padding:9px 10px;color:var(--muted)}
+.calc-tabla td{padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.calc-list{display:grid;gap:8px;max-height:440px;overflow-y:auto}
+.aj{border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.aj summary{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;list-style:none;font-variant-numeric:tabular-nums}
+.aj summary::-webkit-details-marker{display:none}
+.aj .n{font:600 .8rem var(--body);color:var(--muted)}
+.aj .f{font-size:.94rem}
+.aj .p{font-size:.92rem;color:var(--brand);font-weight:700;text-align:right}
+.aj .v{font:700 1rem var(--display);text-align:right;min-width:7.5em}
+.aj.pend summary{color:var(--muted);font-style:italic}
+.aj.hoy{border-color:var(--brand);background:var(--cielo)}
+.aj .det{overflow-x:auto;padding:0 14px 12px}
+.aj table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.aj th{text-align:left;font:600 .78rem var(--body);color:var(--muted);padding:6px;border-bottom:1px solid var(--line)}
+.aj td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.aj td.num,.aj th.num{text-align:right}
+@media (max-width:420px){.aj summary{grid-template-columns:1fr auto}.aj .n{display:none}.aj .p{grid-column:1}.aj .v{grid-row:1;grid-column:2}}
+@media (max-width:900px){.calc{grid-template-columns:1fr}}
+
+@media (max-width:900px){.calc{grid-template-columns:1fr}}
+
+</style>
+<section id="calculadora">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Herramienta</div><h2>Calculadora de alquileres</h2></div>
+        <p class="merc-act">Calculá cuánto tenés que pagar después de cada ajuste según el índice de tu contrato.</p>
+      </div>
+      <div class="calc">
+        <form class="calc-form" id="calc-form">
+          <label for="c-monto">Alquiler inicial ($)<input id="c-monto" inputmode="numeric" value="600.000" autocomplete="off"></label>
+          <div class="row">
+            <label for="c-mes">Mes de inicio<select id="c-mes"></select></label>
+            <label for="c-anio">Año<select id="c-anio"></select></label>
+          </div>
+          <label for="c-indice">Índice de ajuste
+            <select id="c-indice">
+              <option value="ipc">IPC (INDEC)</option>
+              <option value="icl">ICL (BCRA)</option>
+              <option value="casa">Casa Propia</option>
+              <option value="fijo">Porcentaje fijo</option>
+            </select>
+          </label>
+          <div class="row">
+            <label for="c-per">Actualización cada
+              <select id="c-per"><option value="1">1 mes</option><option value="2">2 meses</option><option value="3" selected>3 meses</option><option value="4">4 meses</option><option value="5">5 meses</option><option value="6">6 meses</option><option value="7">7 meses</option><option value="8">8 meses</option><option value="9">9 meses</option><option value="10">10 meses</option><option value="11">11 meses</option><option value="12">12 meses</option></select>
+            </label>
+            <label for="c-pct" id="c-pct-wrap" hidden>Porcentaje por ajuste<input id="c-pct" inputmode="decimal" value="10"></label>
+          </div>
+          <p class="calc-nota"><span id="c-metodo"></span> Datos disponibles hasta <span id="c-ultimo"></span>.</p>
+          <details class="calc-ley"><summary>¿Qué índice corresponde a mi contrato?</summary><p>Contratos de vivienda firmados entre el 1/7/2020 y el 17/10/2023: ajuste anual por ICL. Firmados entre el 18/10/2023 y el 28/12/2023: ajuste semestral por índice Casa Propia. Desde el 29/12/2023 (DNU 70/2023), y en contratos comerciales, las partes acuerdan libremente el índice y la frecuencia; lo más habitual hoy es IPC trimestral o cuatrimestral.</p></details>
+        </form>
+        <div class="calc-res" aria-live="polite">
+          <div class="calc-top">
+            <div><div class="cat" id="c-hasta-lbl">Hasta</div><div class="calc-big" id="c-actual"></div></div>
+            <div><div class="cat" id="c-desde-lbl">Desde</div><div class="calc-big calc-big2" id="c-prox"></div></div>
+          </div>
+          <div class="calc-list" id="c-tabla"></div>
+          <a class="btn btn-solid" id="c-wa" href="#contacto" target="_blank" rel="noopener">Quiero que administren mi alquiler</a>
+          <a href="calculadora-alquiler/" style="color:var(--brand);font-weight:600;font-size:.95rem">Abrir la calculadora en su propia página y ver preguntas frecuentes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+<script id="calc-js">
+/* ===== calculadora de alquileres ===== */
+(function(){
+  const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const $ = id => document.getElementById(id);
+  const key = (y,m) => y + "-" + String(m+1).padStart(2,"0");
+  const add = (y,m,n) => { const t = y*12 + m + n; return [Math.floor(t/12), ((t%12)+12)%12]; };
+  const fmt$ = n => "$ " + Math.round(n).toLocaleString("es-AR");
+  const mesTxt = (y,m) => MESES[m].slice(0,3) + " " + y;
+  const hoy = new Date();
+  const ultimoIPC = () => Object.keys(IPC).sort().pop();
+
+  const selM = $("c-mes"), selA = $("c-anio");
+  selM.innerHTML = MESES.map((n,i) => `<option value="${i}">${n[0].toUpperCase()+n.slice(1)}</option>`).join("");
+  for(let y = hoy.getFullYear(); y >= 2020; y--) selA.insertAdjacentHTML("beforeend", `<option value="${y}">${y}</option>`);
+  const [iy, im] = add(hoy.getFullYear(), hoy.getMonth(), -12);
+  selA.value = iy; selM.value = im;
+
+  function parseNum(v){ return parseFloat(String(v).replace(/\./g,"").replace(",", ".")) || 0; }
+
+  const pctTxt = f => ((f-1)*100).toFixed(2).replace(".",",") + " %";
+  function calc(){
+    const monto = parseNum($("c-monto").value);
+    const y0 = +selA.value, m0 = +selM.value, per = +$("c-per").value;
+    const tipo = $("c-indice").value, pct = parseNum($("c-pct").value) / 100;
+    $("c-pct-wrap").hidden = tipo !== "fijo";
+    const serie = tipo === "icl" ? ICL : tipo === "casa" ? CASA : IPC;
+    const [uy, um] = Object.keys(serie).sort().pop().split("-").map(Number);
+    $("c-ultimo").textContent = tipo === "fijo" ? "–" : MESES[um-1] + " " + uy;
+    $("c-metodo").textContent = {
+      ipc: "Con IPC, cada aumento aplica la inflación acumulada de los meses del período anterior: en un contrato de enero con ajuste trimestral, el aumento de abril usa el IPC de enero, febrero y marzo.",
+      icl: "Con ICL, el aumento es la variación del índice del BCRA entre el inicio del período y la fecha del ajuste. En los contratos de la ley 27.551 el ajuste es anual.",
+      casa: "Con Casa Propia, el aumento es el producto de los coeficientes mensuales del período, incluido el mes del ajuste. En los contratos de la ley 27.737 el ajuste es semestral.",
+      fijo: "Con porcentaje fijo, cada ajuste aplica el porcentaje que se pactó en el contrato."
+    }[tipo];
+    const hoyT = hoy.getFullYear()*12 + hoy.getMonth();
+    const etiqueta = per === 3 ? "Trim." : per === 4 ? "Cuat." : per === 6 ? "Sem." : per === 12 ? "Año" : "Per.";
+    const items = [{n: etiqueta + " 1", y:y0, m:m0, f:null, v:monto, det:null}];
+    let alq = monto;
+    for(let i = 1; i*per < 36; i++){
+      const [y,m] = add(y0, m0, i*per);
+      const t = y*12 + m;
+      if(t > hoyT + 14) break;
+      let factor = null, det = null;
+      if(tipo === "fijo"){ factor = 1 + pct; }
+      else if(tipo === "ipc"){
+        det = []; let ok = true;
+        const [by,bm] = add(y,m,-per-1); let base = IPC[key(by,bm)], prev = base;
+        if(!base) ok = false;
+        for(let k = per; k >= 1 && ok; k--){
+          const [my,mm] = add(y,m,-k); const v = IPC[key(my,mm)];
+          if(!v){ ok = false; break; }
+          det.push([my,mm,v,v/prev,v/base]); prev = v;
+        }
+        if(ok) factor = det[det.length-1][4];
+      }
+      else if(tipo === "icl"){
+        const [py,pm] = add(y,m,-per); const a = ICL[key(py,pm)], b = ICL[key(y,m)];
+        if(a && b){ factor = b/a; det = [[py,pm,a,null,null],[y,m,b,null,b/a]]; }
+      }
+      else if(tipo === "casa"){
+        det = []; let acc = 1, ok = true;
+        for(let k = per-1; k >= 0; k--){
+          const [my,mm] = add(y,m,-k); const c = CASA[key(my,mm)];
+          if(!c){ ok = false; break; }
+          acc *= c; det.push([my,mm,c,c,acc]);
+        }
+        if(ok) factor = acc;
+      }
+      if(factor === null){ items.push({n: etiqueta + " " + (i+1), y, m, f:null, v:null, det:null}); continue; }
+      alq *= factor;
+      items.push({n: etiqueta + " " + (i+1), y, m, f:factor, v:alq, det});
+    }
+    // vigente y próximo
+    let vig = items[0], prox = null;
+    for(const it of items){ const t = it.y*12+it.m; if(t <= hoyT) vig = it.v !== null ? it : vig; else if(!prox) prox = it; }
+    const [hy,hm] = prox ? add(prox.y,prox.m,-1) : [null,null];
+    $("c-hasta-lbl").textContent = prox ? "Hasta " + MESES[hm] + " " + hy : "Alquiler vigente";
+    $("c-actual").textContent = fmt$(vig.v);
+    $("c-desde-lbl").textContent = prox ? "Desde " + MESES[prox.m] + " " + prox.y : "Próximo ajuste";
+    $("c-prox").textContent = prox ? (prox.v !== null ? fmt$(prox.v) : "Pendiente") : "Fin del contrato";
+    $("c-tabla").innerHTML = items.map(it => {
+      const pend = it.v === null, esHoy = it === vig;
+      const dec = tipo === "ipc" ? 3 : tipo === "casa" ? 4 : 2;
+      const nom = tipo === "ipc" ? "Índice IPC" : tipo === "icl" ? "ICL (día 1)" : "Coeficiente";
+      const tabla = it.det ? `<div class="det"><table><thead><tr><th>Mes</th><th class="num">${nom}</th>${tipo === "icl" ? "" : `<th class="num">Mensual</th>`}<th class="num">Acumulado</th></tr></thead><tbody>${it.det.map(([dy,dm,v,mo,ac]) => `<tr><td>${mesTxt(dy,dm)}</td><td class="num">${v.toLocaleString("es-AR",{minimumFractionDigits:dec,maximumFractionDigits:dec})}</td>${tipo === "icl" ? "" : `<td class="num">${pctTxt(mo)}</td>`}<td class="num">${ac ? pctTxt(ac) : "–"}</td></tr>`).join("")}</tbody></table></div>` : "";
+      return `<details class="aj${pend ? " pend" : ""}${esHoy ? " hoy" : ""}"${it.det ? "" : " "}><summary><span class="n">${it.n}</span><span class="f">${mesTxt(it.y,it.m)}</span><span class="p">${it.f ? "+" + pctTxt(it.f) : pend ? "Falta índice" : "0 %"}</span><span class="v">${pend ? "–" : fmt$(it.v)}</span></summary>${tabla}</details>`;
+    }).join("");
+  }
+  $("c-indice").addEventListener("change", e => { const v = e.target.value; if(v === "icl") $("c-per").value = "12"; else if(v === "casa") $("c-per").value = "6"; else if(v === "ipc") $("c-per").value = "3"; calc(); });
+  $("calc-form").addEventListener("input", calc);
+  $("calc-form").addEventListener("submit", e => e.preventDefault());
+  $("c-monto").addEventListener("blur", e => { const n = parseNum(e.target.value); if(n) e.target.value = Math.round(n).toLocaleString("es-AR"); });
+  $("c-wa").href = waAdmin("Hola, quiero consultar por la administración de mi alquiler.");
+  calc();
+
+  // Si hay datos más nuevos en la API oficial, los suma
+  try{
+    fetch("https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&format=json&start_date=" + ultimoIPC() + "-01")
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { if(!j || !j.data) return; let n = 0; j.data.forEach(([d,v]) => { const k = d.slice(0,7); if(v && !IPC[k]){ IPC[k] = v; n++; } }); if(n) calc(); })
+      .catch(() => {});
+  }catch(_){}
+})();
+</script>
