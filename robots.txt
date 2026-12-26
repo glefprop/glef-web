@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /panel/
+Allow: /api/public/
 Disallow: /api/
 
 Sitemap: https://glefpropiedades.pages.dev/sitemap.xml
