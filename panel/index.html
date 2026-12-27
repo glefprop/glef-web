@@ -631,6 +631,7 @@ async function guardar(ev){
   const prev = id ? D[col].find(x => x.id === id) : null;
   const final = Object.assign({}, prev ? stripId(prev) : {}, data, { editado: new Date().toISOString() });
   if(col === "props" && !id){ final.nueva = true; final.idweb = docId; }
+  if(col === "props" && !final.idweb) final.idweb = docId;
   if(col === "props" && final.enWeb !== false && !(final.fotos || []).length && !final.idweb) avisar("Guardada. Para que se publique en la web, agregale al menos una foto.");
   cerrar();
   await escribir(col, docId, final, prev ? stripId(prev) : null);
