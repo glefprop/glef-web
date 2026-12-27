@@ -1268,7 +1268,7 @@ document.getElementById("merc-grid").innerHTML = MERCADO.slice(0, 3).map(n => `
 render("Todas");
 
 /* Cambios en vivo desde el Panel GLEF: precio, estado y textos al instante. */
-fetch("/api/public/props").then(r => r.ok ? r.json() : null).then(d => {
+fetch("/api/public/props", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => {
   if(!d || !Array.isArray(d.props)) return;
   const campos = ["titulo","operacion","tipo","estado","zona","precio","precioNota","specs","descripcion","fotos","videos"];
   let cambio = false;

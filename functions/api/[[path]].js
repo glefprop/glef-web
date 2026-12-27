@@ -105,7 +105,7 @@ export async function onRequest(ctx) {
       p.actualizado = r.actualizado;
       out.push(p);
     }
-    return json({ props: out, ocultas }, 200, { "cache-control": "public, max-age=60", "access-control-allow-origin": "*" });
+    return json({ props: out, ocultas }, 200, { "cache-control": "no-cache", "access-control-allow-origin": "*" });
   }
 
   // ---- Público: fotos y videos subidos desde el panel ----
