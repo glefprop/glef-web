@@ -289,6 +289,9 @@ footer a{color:#fff}
 .unid th{text-align:left;font-size:.8rem;color:var(--gris);padding:8px;border-bottom:1px solid var(--linea)}
 .unid td{padding:8px;border-bottom:1px solid var(--linea)}
 .unid .num{text-align:right;white-space:nowrap}
+.videos{display:grid;gap:10px;margin:18px 0}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--noche)}
+.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .dlg-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .dlg-ctas .btn{min-height:46px;padding:0 18px;font-size:.95rem}
 @media(max-width:860px){.dlg-body{grid-template-columns:1fr}.dlg-info{padding:24px 20px}}
