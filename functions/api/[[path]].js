@@ -2,7 +2,9 @@
 // Necesita un binding D1 llamado DB. Las tablas se crean solas.
 // Este repo es público: acá no hay datos ni claves, todo vive en la base.
 
-const COLS = ["props", "contratos", "cobros", "clientes", "agenda", "movs"];
+const COLS = ["props", "contratos", "cobros", "clientes", "agenda", "movs", "cargos", "liquidaciones", "reclamos", "portales"];
+const PARTE = 1800000; // archivos privados grandes se guardan en partes
+const DOC_MAX = 25 * 1024 * 1024;
 const PUBLICOS = ["titulo", "operacion", "tipo", "estado", "zona", "precio", "precioNota", "specs", "descripcion", "idweb", "orden", "fotos", "videos"];
 const FOTO_MAX = 1900000; // D1 guarda hasta ~2 MB por fila
 const VIDEO_MAX = 95 * 1024 * 1024;
@@ -40,7 +42,9 @@ async function preparar(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS sesiones (token TEXT PRIMARY KEY, email TEXT NOT NULL, expira INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS invitaciones (token TEXT PRIMARY KEY, email TEXT NOT NULL, nombre TEXT, rol TEXT NOT NULL, expira INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS intentos (clave TEXT NOT NULL, ts INTEGER NOT NULL)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, prop TEXT, tipo TEXT NOT NULL, mime TEXT NOT NULL, data BLOB, r2 TEXT, bytes INTEGER, creado TEXT NOT NULL, por TEXT)")
+    db.prepare("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, prop TEXT, tipo TEXT NOT NULL, mime TEXT NOT NULL, data BLOB, r2 TEXT, bytes INTEGER, creado TEXT NOT NULL, por TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS archivos (id TEXT PRIMARY KEY, nombre TEXT, mime TEXT NOT NULL, bytes INTEGER, partes INTEGER NOT NULL, contrato TEXT, creado TEXT NOT NULL, por TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS archivo_partes (id TEXT NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, n))")
   ]);
   listo = true;
 }
@@ -71,6 +75,22 @@ async function frenado(db, clave) {
   return (r?.n || 0) >= 10;
 }
 const anotarIntento = (db, clave) => db.prepare("INSERT INTO intentos (clave, ts) VALUES (?, ?)").bind(clave, Date.now()).run();
+
+const aBytes = d => d instanceof ArrayBuffer ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d);
+async function leerDoc(db, col, id) {
+  const r = await db.prepare("SELECT data FROM docs WHERE col = ? AND id = ?").bind(col, id).first();
+  return r ? JSON.parse(r.data) : null;
+}
+async function docsDe(db, col) {
+  const { results } = await db.prepare("SELECT id, data FROM docs WHERE col = ?").bind(col).all();
+  return results.map(r => Object.assign(JSON.parse(r.data), { id: r.id }));
+}
+const normal = t => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+async function guardarFotoPublica(db, buf, mime, prop, por) {
+  const id = azar(12) + (mime === "image/png" ? ".png" : mime === "image/webp" ? ".webp" : ".jpg");
+  await db.prepare("INSERT INTO media (id, prop, tipo, mime, data, bytes, creado, por) VALUES (?, ?, 'foto', ?, ?, ?, ?, ?)").bind(id, prop, mime, buf, buf.byteLength, new Date().toISOString(), por).run();
+  return id;
+}
 
 async function cuerpo(req) {
   try { return await req.json(); } catch { return null; }
@@ -132,6 +152,56 @@ export async function onRequest(ctx) {
     }
     const bytes = row.data instanceof ArrayBuffer ? row.data : ArrayBuffer.isView(row.data) ? row.data : new Uint8Array(row.data);
     return new Response(bytes, { headers: { ...cache, "content-type": row.mime } });
+  }
+
+  // ---- Público: link del propietario (solo lectura) ----
+  if (partes[0] === "public" && partes[1] === "portal" && /^[a-f0-9]{40}$/.test(partes[2] || "") && m === "GET") {
+    const portal = await leerDoc(db, "portales", partes[2]);
+    if (!portal || portal.activo === false) return error("Este link ya no está activo. Pedile uno nuevo a GLEF.", 404);
+    const dueno = normal(portal.propietario);
+    const contratos = (await docsDe(db, "contratos")).filter(c => normal(c.propietario) === dueno && c.estado !== "Borrado");
+    const ids = new Set(contratos.map(c => c.id));
+    const cobros = (await docsDe(db, "cobros")).filter(c => ids.has(c.contrato));
+    const liqs = (await docsDe(db, "liquidaciones")).filter(l => normal(l.propietario) === dueno);
+    const recl = (await docsDe(db, "reclamos")).filter(r => ids.has(r.contrato));
+    const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+    return json({
+      propietario: portal.propietario,
+      contratos: contratos.map(c => Object.assign(pick(c, ["id", "propiedad", "moneda", "monto", "inicio", "fin", "indice", "frecuencia", "comision", "diaVto", "estado"]), { inquilino: String(c.inquilino || "").split(" ")[0], aumentos: (c.aumentos || []).map(a => pick(a, ["fecha", "anterior", "nuevo", "factor", "indice"])) })),
+      cobros: cobros.map(c => pick(c, ["contrato", "mes", "estado", "fecha", "monto", "punitorio", "total", "moneda"])),
+      liquidaciones: liqs.map(l => pick(l, ["id", "mes", "moneda", "cobrado", "comision", "gastos", "neto", "detalle", "transferido", "fechaTransferencia"])),
+      reclamos: recl.map(r => pick(r, ["contrato", "titulo", "descripcion", "estado", "costo", "aCargo", "fotos", "creado", "resuelto"]))
+    }, 200, { "cache-control": "no-store", "x-robots-tag": "noindex" });
+  }
+  // ---- Público: el inquilino reporta un problema ----
+  if (partes[0] === "public" && partes[1] === "reclamo" && /^[a-f0-9]{40}$/.test(partes[2] || "")) {
+    const { results } = await db.prepare("SELECT id, data FROM docs WHERE col = 'contratos'").all();
+    const fila = results.find(r => JSON.parse(r.data).tokenInq === partes[2]);
+    if (!fila) return error("Este link no es válido. Pedile uno nuevo a GLEF.", 404);
+    const c = JSON.parse(fila.data);
+    if (m === "GET") return json({ propiedad: c.propiedad });
+    if (await frenado(db, "rec:" + ip)) return error("Demasiados envíos. Probá de nuevo en un rato.", 429);
+    if (partes[3] === "foto" && m === "POST") {
+      const mime = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (!/^image\/(jpeg|png|webp)$/.test(mime)) return error("Solo fotos JPG, PNG o WEBP.");
+      const buf = await req.arrayBuffer();
+      if (!buf.byteLength || buf.byteLength > FOTO_MAX) return error("La foto es demasiado pesada.");
+      await anotarIntento(db, "recf:" + ip);
+      const id = await guardarFotoPublica(db, buf, mime, "reclamo:" + fila.id, "inquilino");
+      return json({ ok: true, url: new URL(req.url).origin + "/api/public/media/" + id });
+    }
+    if (!partes[3] && m === "POST") {
+      const b = await cuerpo(req);
+      const titulo = String(b?.titulo || "").trim().slice(0, 120);
+      if (!titulo) return error("Contanos en pocas palabras qué pasa.");
+      const fotos = (Array.isArray(b.fotos) ? b.fotos : []).filter(u => /\/api\/public\/media\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(u)).slice(0, 8);
+      const ahora = new Date().toISOString();
+      const data = { contrato: fila.id, titulo, descripcion: String(b.descripcion || "").slice(0, 2000), nombre: String(b.nombre || "").slice(0, 80), tel: String(b.tel || "").slice(0, 40), fotos, estado: "Nuevo", origen: "inquilino", creado: ahora.slice(0, 10) };
+      await anotarIntento(db, "rec:" + ip);
+      await db.prepare("INSERT INTO docs (col, id, data, actualizado, por) VALUES ('reclamos', ?, ?, ?, 'inquilino')").bind("rec-" + azar(8), JSON.stringify(data), ahora).run();
+      return json({ ok: true });
+    }
+    return error("No encontrado.", 404);
   }
 
   // ---- Estado / primer usuario ----
@@ -261,6 +331,35 @@ export async function onRequest(ctx) {
     return json({ ok: true });
   }
   if (ruta === "media/estado" && m === "GET") return json({ videos: !!env.MEDIA });
+
+  // ---- Carpeta del contrato: archivos privados (solo con sesión) ----
+  if (ruta === "archivo" && m === "POST") {
+    const url = new URL(req.url);
+    const mime = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(mime)) return error("Formato no admitido. Subí PDF o fotos.");
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength) return error("El archivo llegó vacío.");
+    if (buf.byteLength > DOC_MAX) return error("El archivo pesa más de 25 MB.");
+    const id = azar(14), u8 = new Uint8Array(buf), n = Math.ceil(u8.length / PARTE);
+    const st = [db.prepare("INSERT INTO archivos (id, nombre, mime, bytes, partes, contrato, creado, por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(id, (url.searchParams.get("nombre") || "archivo").slice(0, 120), mime, u8.length, n, (url.searchParams.get("contrato") || "").slice(0, 120), new Date().toISOString(), yo.email)];
+    for (let i = 0; i < n; i++) st.push(db.prepare("INSERT INTO archivo_partes (id, n, data) VALUES (?, ?, ?)").bind(id, i, u8.slice(i * PARTE, (i + 1) * PARTE)));
+    for (let i = 0; i < st.length; i += 10) await db.batch(st.slice(i, i + 10));
+    return json({ ok: true, id });
+  }
+  if (partes[0] === "archivo" && /^[a-f0-9]{28}$/.test(partes[1] || "")) {
+    if (m === "GET") {
+      const a = await db.prepare("SELECT nombre, mime, bytes FROM archivos WHERE id = ?").bind(partes[1]).first();
+      if (!a) return error("No encontrado.", 404);
+      const { results } = await db.prepare("SELECT data FROM archivo_partes WHERE id = ? ORDER BY n").bind(partes[1]).all();
+      const out = new Uint8Array(a.bytes); let off = 0;
+      for (const r of results) { const b = aBytes(r.data); out.set(b, off); off += b.length; }
+      return new Response(out, { headers: { "content-type": a.mime, "cache-control": "private, no-store", "content-disposition": `inline; filename="${encodeURIComponent(a.nombre)}"` } });
+    }
+    if (m === "DELETE") {
+      await db.batch([db.prepare("DELETE FROM archivos WHERE id = ?").bind(partes[1]), db.prepare("DELETE FROM archivo_partes WHERE id = ?").bind(partes[1])]);
+      return json({ ok: true });
+    }
+  }
 
   if (ruta === "password" && m === "POST") {
     const b = await cuerpo(req);

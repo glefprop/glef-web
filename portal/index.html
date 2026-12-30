@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Mis propiedades · GLEF</title>
+<link rel="icon" type="image/png" href="/logo-glef-azul.png">
+<style>
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:500;font-display:swap;src:url(/fonts/fraunces-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--azul:#024AAB;--azul-claro:#8EB6F2;--noche:#0A1F44;--cielo:#EEF3FA;--tinta:#12203A;--gris:#5A6780;--linea:#E1E7F0;--fondo:#F7F9FC;--ok:#1B8A4B;--okbg:#E3F5EA;--warn:#A15C00;--warnbg:#FFF2DD;--bad:#C2412D;--badbg:#FDE8E4;--serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 var(--sans);color:var(--tinta);background:var(--fondo);-webkit-font-smoothing:antialiased}
+.wrap{width:min(980px,100% - 32px);margin-inline:auto}
+header{background:var(--noche);color:#fff;padding:22px 0 30px}
+header img{height:34px;width:auto;display:block}
+header h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:-.015em;line-height:1.05;margin:24px 0 6px}
+header h1 em{font-style:italic;font-weight:500;color:var(--azul-claro)}
+header p{margin:0;color:rgba(255,255,255,.75)}
+main{padding:24px 0 60px}
+h2{font-family:var(--serif);font-weight:600;font-size:1.5rem;letter-spacing:-.01em;margin:34px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:-44px}
+.kpi{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 0 var(--linea),0 10px 30px -18px rgba(10,31,68,.35)}
+.kpi span{display:block;font-size:.85rem;font-weight:600;color:var(--gris)}
+.kpi b{display:block;font-family:var(--serif);font-size:1.6rem;color:var(--azul);margin-top:4px;font-weight:600}
+.card{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:18px;margin-bottom:12px}
+.card h3{margin:0;font-size:1.1rem}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin-top:12px;font-size:.95rem}
+.datos span{display:block;color:var(--gris);font-size:.8rem;font-weight:600}
+.meses{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mes{font-size:.8rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--linea);color:var(--gris)}
+.mes.ok{background:var(--okbg);color:var(--ok)}.mes.pend{background:var(--warnbg);color:var(--warn)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--linea)}
+th{text-align:left;font-size:.8rem;color:var(--gris);padding:12px 14px;border-bottom:1px solid var(--linea)}
+td{padding:12px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--cielo);color:var(--azul)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}
+.fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fotos img{width:84px;height:64px;object-fit:cover;border-radius:8px}
+.vacio{color:var(--gris)}
+small{color:var(--gris)}
+.err{background:#fff;border-radius:16px;padding:30px;text-align:center;margin-top:20px}
+footer{background:var(--azul);color:#fff;text-align:center;padding:28px 16px}
+footer b{display:block;font-family:var(--serif);font-size:1.8rem;font-weight:600}
+footer a{color:#fff;text-decoration:none}
+footer small{color:rgba(255,255,255,.8)}
+@media(max-width:640px){.tabla-movil thead{display:none}.tabla-movil tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--linea)}.tabla-movil td{border:0;padding:2px 0;text-align:left}.tabla-movil td.num{text-align:left}.tabla-movil td[data-l]::before{content:attr(data-l) ": ";color:var(--gris);font-size:.85rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"><h1 id="tit">Tus propiedades</h1><p id="sub">Cargando…</p></div></header>
+<main class="wrap" id="app"></main>
+<footer><small>CONSULTAS POR WHATSAPP</small><b><a href="https://wa.me/5493513083830">351 308-3830</a></b><small>GLEF Desarrollos y Propiedades · Lorenzo Ghione · Mat. CPI 8518</small></footer>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const plata = (n, m) => (m === "USD" ? "USD " : "$ ") + Math.round(+n || 0).toLocaleString("es-AR");
+const mesTxt = k => { const [y, m] = String(k).split("-").map(Number); return m ? MESES[m - 1].slice(0, 3) + " " + y : ""; };
+const mesLargo = k => { const [y, m] = String(k).split("-").map(Number); return m ? MESES[m - 1] + " " + y : ""; };
+const fecha = s => { if(!s) return ""; const [y, m, d] = s.split("-").map(Number); return d + " " + MESES[m - 1].slice(0, 3) + " " + y; };
+const token = location.hash.slice(1);
+const app = document.getElementById("app");
+function falla(t){ document.getElementById("sub").textContent = ""; app.innerHTML = `<div class="err"><p>${esc(t)}</p><p><a href="https://wa.me/5493513083830">Escribinos por WhatsApp</a></p></div>`; }
+if(!/^[a-f0-9]{40}$/.test(token)) falla("Este link no está completo. Pedile el tuyo a GLEF.");
+else fetch("/api/public/portal/" + token, { cache: "no-store" }).then(async r => { const d = await r.json(); if(!r.ok) throw new Error(d.error || "No se pudo cargar."); return d; }).then(d => {
+  const nombre = String(d.propietario || "").split(" ")[0];
+  document.getElementById("tit").innerHTML = `Hola, <em>${esc(nombre)}</em>`;
+  document.getElementById("sub").textContent = "Así va la administración de tus propiedades.";
+  const ahora = new Date(), mk = ahora.getFullYear() + "-" + String(ahora.getMonth() + 1).padStart(2, "0");
+  const liqs = d.liquidaciones.sort((a, b) => b.mes.localeCompare(a.mes));
+  const ult = liqs[0];
+  const pend = liqs.filter(l => !l.transferido);
+  const abiertos = d.reclamos.filter(r => !/Resuelto|Descartado/.test(r.estado));
+  let h = `<div class="kpis">
+    <div class="kpi"><span>Propiedades administradas</span><b>${d.contratos.filter(c => c.estado !== "Finalizado").length}</b></div>
+    <div class="kpi"><span>Última liquidación${ult ? " (" + esc(mesTxt(ult.mes)) + ")" : ""}</span><b>${ult ? plata(ult.neto, ult.moneda) : "—"}</b></div>
+    <div class="kpi"><span>Pendiente de transferir</span><b>${pend.length ? plata(pend.reduce((s, l) => s + (+l.neto || 0), 0), pend[0].moneda) : "Nada"}</b></div>
+    <div class="kpi"><span>Arreglos en curso</span><b>${abiertos.length}</b></div></div>`;
+  h += `<h2>Propiedades</h2>` + (d.contratos.length ? d.contratos.map(c => {
+    const cbs = d.cobros.filter(x => x.contrato === c.id).sort((a, b) => a.mes.localeCompare(b.mes)).slice(-12);
+    const aum = (c.aumentos || []).slice(-1)[0];
+    return `<div class="card"><h3>${esc(c.propiedad)}</h3>
+      <div class="datos"><div><span>Alquiler actual</span>${plata(c.monto, c.moneda)}</div><div><span>Inquilino</span>${esc(c.inquilino || "—")}</div><div><span>Contrato</span>${c.inicio ? fecha(c.inicio) + " al " + fecha(c.fin) : "—"}</div><div><span>Ajuste</span>${esc([c.indice, c.frecuencia ? "cada " + c.frecuencia + " meses" : ""].filter(Boolean).join(" ") || "—")}</div>${aum ? `<div><span>Último aumento</span>${fecha(aum.fecha)}: ${plata(aum.anterior, c.moneda)} → ${plata(aum.nuevo, c.moneda)}</div>` : ""}</div>
+      ${cbs.length ? `<div class="meses">${cbs.map(x => `<span class="mes ${x.estado === "Pagado" ? "ok" : x.mes <= mk ? "pend" : ""}">${esc(mesTxt(x.mes))} ${x.estado === "Pagado" ? "cobrado" : "pendiente"}</span>`).join("")}</div>` : ""}</div>`;
+  }).join("") : `<p class="vacio">Sin propiedades cargadas.</p>`);
+  h += `<h2>Liquidaciones</h2>` + (liqs.length ? `<table class="tabla-movil"><thead><tr><th>Mes</th><th class="num">Cobrado</th><th class="num">Honorarios</th><th class="num">Gastos</th><th class="num">Neto</th><th>Estado</th></tr></thead><tbody>${liqs.map(l => `<tr><td><b>${esc(mesLargo(l.mes))}</b>${(l.detalle || []).flatMap(x => x.gastos || []).length ? `<br><small>${(l.detalle || []).flatMap(x => x.gastos || []).map(g => esc(g.concepto)).join(" · ")}</small>` : ""}</td><td class="num" data-l="Cobrado">${plata(l.cobrado, l.moneda)}</td><td class="num" data-l="Honorarios">− ${plata(l.comision, l.moneda)}</td><td class="num" data-l="Gastos">${+l.gastos ? "− " + plata(l.gastos, l.moneda) : "—"}</td><td class="num" data-l="Neto"><b>${plata(l.neto, l.moneda)}</b></td><td>${l.transferido ? `<span class="chip ok">Transferido ${esc(fecha(l.fechaTransferencia))}</span>` : `<span class="chip warn">Pendiente</span>`}</td></tr>`).join("")}</tbody></table>` : `<p class="vacio">Todavía no hay liquidaciones.</p>`);
+  h += `<h2>Arreglos y reclamos</h2>` + (d.reclamos.length ? d.reclamos.sort((a, b) => (b.creado || "").localeCompare(a.creado || "")).map(r => `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${esc(r.titulo)}</h3><span class="chip ${r.estado === "Resuelto" ? "ok" : "warn"}">${esc(r.estado)}</span></div><small>${esc(d.contratos.find(c => c.id === r.contrato)?.propiedad || "")} · ${esc(fecha(r.creado))}${+r.costo ? " · Costo " + plata(r.costo) + (r.aCargo ? " a cargo de " + esc(r.aCargo.toLowerCase()) : "") : ""}</small>${r.descripcion ? `<p style="margin:8px 0 0">${esc(r.descripcion)}</p>` : ""}${(r.fotos || []).length ? `<div class="fotos">${r.fotos.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}</div>`).join("") : `<p class="vacio">No hubo reclamos.</p>`);
+  app.innerHTML = h;
+}).catch(e => falla(e.message));
+}
+</script>
+</body>
+</html>

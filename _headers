@@ -1,2 +1,8 @@
 /panel/*
   Cache-Control: no-cache
+/portal/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+/reclamo/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex

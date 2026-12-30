@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Reportar un problema · GLEF</title>
+<link rel="icon" type="image/png" href="/logo-glef-azul.png">
+<style>
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:500;font-display:swap;src:url(/fonts/fraunces-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--azul:#024AAB;--azul-claro:#8EB6F2;--noche:#0A1F44;--cielo:#EEF3FA;--tinta:#12203A;--gris:#5A6780;--linea:#E1E7F0;--bad:#C2412D;--serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 var(--sans);color:var(--tinta);background:#F7F9FC;-webkit-font-smoothing:antialiased}
+.wrap{width:min(620px,100% - 32px);margin-inline:auto}
+header{background:var(--noche);color:#fff;padding:22px 0 64px}
+header img{height:32px;width:auto;display:block}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,6vw,2.4rem);letter-spacing:-.015em;line-height:1.08;margin:22px 0 6px}
+h1 em{font-style:italic;font-weight:500;color:var(--azul-claro)}
+header p{margin:0;color:rgba(255,255,255,.75)}
+form,.ok{background:#fff;border-radius:20px;padding:22px;margin:-44px auto 40px;box-shadow:0 1px 0 var(--linea),0 20px 40px -24px rgba(10,31,68,.4);display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:.92rem;color:var(--gris)}
+input,textarea{font:inherit;font-size:16px;color:var(--tinta);border:1.5px solid var(--linea);border-radius:12px;padding:12px;background:#fff;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:2.5px solid var(--azul);outline-offset:2px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.fotos div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--cielo);display:grid;place-items:center;font-size:.8rem;color:var(--gris);text-align:center}
+.fotos img{width:100%;height:100%;object-fit:cover}
+.fotos button{position:absolute;top:4px;right:4px;border:0;background:rgba(10,31,68,.75);color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.subir{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1.5px dashed var(--azul);border-radius:12px;color:var(--azul);font-weight:700;cursor:pointer}
+.subir input{position:absolute;width:1px;height:1px;opacity:0}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.fila{grid-template-columns:1fr}}
+button.enviar{border:0;background:var(--azul);color:#fff;font:inherit;font-weight:700;border-radius:999px;min-height:54px;cursor:pointer;font-size:1.05rem}
+button.enviar:disabled{opacity:.6}
+.err{color:var(--bad);font-weight:600;min-height:1.2em;margin:0}
+.ok{text-align:center}.ok h2{font-family:var(--serif);font-weight:600;font-size:1.7rem;margin:6px 0}
+small{color:var(--gris)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"><h1>Contanos qué <em>pasó</em></h1><p id="prop">Cargando…</p></div></header>
+<div class="wrap" id="app">
+<form id="f" novalidate hidden>
+  <label>¿Qué pasa? (en pocas palabras)<input id="tit" maxlength="120" placeholder="Pierde agua la canilla de la cocina" required></label>
+  <label>Detalle<textarea id="desc" maxlength="2000" placeholder="Desde cuándo pasa, dónde, si es urgente…"></textarea></label>
+  <div><label style="margin-bottom:6px">Fotos (ayudan a resolverlo más rápido)</label><div class="fotos" id="fotos"></div><label class="subir" style="margin-top:8px">Agregar fotos<input type="file" id="in" accept="image/*" multiple></label></div>
+  <div class="fila"><label>Tu nombre<input id="nom" maxlength="80" autocomplete="name"></label><label>Tu teléfono<input id="tel" maxlength="40" inputmode="tel" autocomplete="tel"></label></div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="enviar" type="submit">Enviar a GLEF</button>
+  <small style="text-align:center">Si es una urgencia (pérdida de gas, inundación), además escribinos al <a href="https://wa.me/5493513083830">351 308-3830</a>.</small>
+</form>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const token = location.hash.slice(1);
+let fotos = [], subiendo = 0;
+function falla(t){ $("prop").textContent = ""; $("app").innerHTML = `<div class="ok"><p>${esc(t)}</p><p><a href="https://wa.me/5493513083830">Escribinos por WhatsApp</a></p></div>`; }
+async function achicar(file){
+  let bmp;
+  try{ bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch{ const u = URL.createObjectURL(file); bmp = await new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = u; }); }
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+}
+function pinta(){
+  $("fotos").innerHTML = fotos.map((u, i) => `<div><img src="${esc(u)}" alt=""><button type="button" data-i="${i}" aria-label="Quitar foto">✕</button></div>`).join("") + (subiendo ? `<div>Subiendo…</div>` : "");
+  document.querySelectorAll("#fotos button").forEach(b => b.onclick = () => { fotos.splice(+b.dataset.i, 1); pinta(); });
+}
+if(!/^[a-f0-9]{40}$/.test(token)) falla("Este link no está completo. Pedile el tuyo a GLEF.");
+else fetch("/api/public/reclamo/" + token).then(async r => { const d = await r.json(); if(!r.ok) throw new Error(d.error); return d; }).then(d => {
+  $("prop").textContent = d.propiedad; $("f").hidden = false;
+  $("in").onchange = async ev => {
+    const fs = [...ev.target.files].slice(0, 8 - fotos.length); ev.target.value = "";
+    for(const f of fs){
+      subiendo++; pinta();
+      try{ const b = await achicar(f); const r = await fetch("/api/public/reclamo/" + token + "/foto", { method: "POST", headers: { "x-glef": "1", "content-type": "image/jpeg" }, body: b }); const j = await r.json(); if(!r.ok) throw new Error(j.error); fotos.push(j.url); }
+      catch(e){ $("err").textContent = "No se pudo subir una foto: " + e.message; }
+      subiendo--; pinta();
+    }
+  };
+  $("f").onsubmit = async ev => {
+    ev.preventDefault(); $("err").textContent = "";
+    if(subiendo){ $("err").textContent = "Esperá a que terminen de subir las fotos."; return; }
+    if(!$("tit").value.trim()){ $("err").textContent = "Contanos en pocas palabras qué pasa."; $("tit").focus(); return; }
+    const b = ev.target.querySelector(".enviar"); b.disabled = true;
+    try{
+      const r = await fetch("/api/public/reclamo/" + token, { method: "POST", headers: { "x-glef": "1", "content-type": "application/json" }, body: JSON.stringify({ titulo: $("tit").value, descripcion: $("desc").value, nombre: $("nom").value, tel: $("tel").value, fotos }) });
+      const j = await r.json(); if(!r.ok) throw new Error(j.error);
+      $("app").innerHTML = `<div class="ok"><h2>¡Listo, gracias!</h2><p>Le llegó a GLEF. Te contactamos para coordinar el arreglo.</p></div>`;
+    }catch(e){ $("err").textContent = e.message; b.disabled = false; }
+  };
+}).catch(e => falla(e.message));
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /panel/
+Disallow: /portal/
+Disallow: /reclamo/
 Allow: /api/public/
 Disallow: /api/
 
