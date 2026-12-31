@@ -1473,7 +1473,13 @@ function vObras(){
       <span class="oc-num"><span><small>Gastado</small>${usd(r.gast)}</span><span><small>${r.presup ? "Presupuesto" : "Costo por m²"}</small>${r.presup ? usd(r.presup) : (r.m2 ? usd(r.gast / r.m2) : "—")}</span><span><small>Avance</small>${r.avance} %</span></span>
       ${r.presup ? barra(uso, uso > 100) + `<small class="oc-pie">${uso.toFixed(0)} % del presupuesto usado</small>` : ""}
       ${r.vencidas.length ? `<span class="chip bad" style="margin-top:8px">${r.vencidas.length} cuota${r.vencidas.length > 1 ? "s" : ""} vencida${r.vencidas.length > 1 ? "s" : ""}</span>` : ""}
-    </button>`; }).join("")}</div>` : `<p class="vacio">Todavía no hay obras. Tocá «Nueva obra» para empezar.</p>`);
+    </button>`; }).join("")}</div>` : `<div class="vacio"><p>Todavía no hay obras. Tocá «Nueva obra» para empezar, o cargá el archivo de obras que te pasó Claude (obras-glef.json):</p><label class="btn" style="cursor:pointer">Cargar archivo de obras<input type="file" id="imp-obras" style="display:none"></label></div>`);
+  if($("imp-obras")) $("imp-obras").onchange = async ev => {
+    const f = ev.target.files[0]; if(!f) return;
+    try{ const d = JSON.parse(await f.text()); const docs = (d.docs || []).filter(x => ["obras", "obmovs", "proveedores", "obpres"].includes(x.col)); if(!docs.length) throw new Error("ese archivo no tiene obras");
+      avisar("Cargando " + docs.length + " registros…"); const r = await api("importar", { method: "POST", body: { docs } }); await recargar(); avisar("Listo: se cargaron " + r.importados + " registros"); }
+    catch(err){ avisar("No se pudo cargar: " + err.message); }
+  };
   document.querySelectorAll("[data-tabo]").forEach(b => b.onclick = () => { UI.tabO = b.dataset.tabo; pintar(); });
   document.querySelectorAll("[data-obra]").forEach(b => b.onclick = () => { UI.obra = b.dataset.obra; UI.tabD = "resumen"; pintar(); scrollTo(0, 0); });
   $("nv-obra").onclick = () => editarObra(null);
@@ -1953,7 +1959,7 @@ async function verUsuarios(){
     <label>Permisos<select id="i-rol"><option value="equipo">Equipo: carga y edita todo</option><option value="admin">Administrador: además maneja usuarios</option></select></label>
     <label style="align-self:end"><button class="btn" type="submit">Crear link de invitación</button></label></form>
     <div id="inv-res" style="margin-top:14px"></div>
-    <h2 style="font-size:1.1rem;margin:22px 0 8px">Importar datos</h2><p class="ayuda" style="margin:0 0 8px">Para cargar un archivo de datos que te pase Claude (.json).</p><input type="file" id="imp" accept=".json,application/json">
+    <h2 style="font-size:1.1rem;margin:22px 0 8px">Importar datos</h2><p class="ayuda" style="margin:0 0 8px">Para cargar un archivo de datos que te pase Claude (.json).</p><input type="file" id="imp">
     <div class="pies"><span></span><div><button type="button" class="btn sec" id="cancelar">Cerrar</button></div></div></div></div>`;
   abierto = { modal: true };
   $("cancelar").onclick = cerrar;
