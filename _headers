@@ -6,3 +6,6 @@
 /reclamo/*
   Cache-Control: no-cache
   X-Robots-Tag: noindex
+/obra/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex

@@ -1280,6 +1280,17 @@ fetch("/api/public/props", { cache: "no-store" }).then(r => r.ok ? r.json() : nu
   for(const id of d.ocultas || []){ const i = PROPIEDADES.findIndex(x => x.id === id); if(i >= 0){ PROPIEDADES.splice(i, 1); cambio = true; } }
   if(cambio){ render(); pintarVendidos(); }
 }).catch(() => {});
+/* Fotos del avance de obra cargadas en la bitácora del panel */
+fetch("/api/public/obras", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => {
+  if(!Array.isArray(d)) return;
+  let cambio = false;
+  for(const q of d){ const o = OBRAS.find(x => x.id === q.idweb); if(!o || !(q.fotos || []).length) continue; o.fotos = [...new Set([...q.fotos, ...(o.fotos || [])])]; cambio = true; }
+  if(cambio) document.getElementById("obras-list").innerHTML = OBRAS.map(o => `
+  <button type="button" class="obra" data-open="${esc(o.id)}" aria-label="Ver: ${esc(o.titulo)}">
+    ${o.fotos && o.fotos[0] ? `<img src="${esc(o.fotos[0])}" alt="" loading="lazy">` : ""}
+    <span class="t"><span class="tag">${esc(o.estado)}</span><span class="tt">${esc(o.titulo)}</span><p>${esc(o.zona)}</p></span>
+  </button>`).join("");
+}).catch(() => {});
 </script>
 
 <script>document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&/tokkobroker/.test(t.src))t.style.display="none"},true)</script>

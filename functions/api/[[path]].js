@@ -2,7 +2,7 @@
 // Necesita un binding D1 llamado DB. Las tablas se crean solas.
 // Este repo es público: acá no hay datos ni claves, todo vive en la base.
 
-const COLS = ["props", "contratos", "cobros", "clientes", "agenda", "movs", "cargos", "liquidaciones", "reclamos", "portales"];
+const COLS = ["props", "contratos", "cobros", "clientes", "agenda", "movs", "cargos", "liquidaciones", "reclamos", "portales", "obras", "obmovs", "proveedores", "obpres"];
 const PARTE = 1800000; // archivos privados grandes se guardan en partes
 const DOC_MAX = 25 * 1024 * 1024;
 const PUBLICOS = ["titulo", "operacion", "tipo", "estado", "zona", "precio", "precioNota", "specs", "descripcion", "idweb", "orden", "fotos", "videos"];
@@ -44,7 +44,9 @@ async function preparar(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS intentos (clave TEXT NOT NULL, ts INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, prop TEXT, tipo TEXT NOT NULL, mime TEXT NOT NULL, data BLOB, r2 TEXT, bytes INTEGER, creado TEXT NOT NULL, por TEXT)"),
     db.prepare("CREATE TABLE IF NOT EXISTS archivos (id TEXT PRIMARY KEY, nombre TEXT, mime TEXT NOT NULL, bytes INTEGER, partes INTEGER NOT NULL, contrato TEXT, creado TEXT NOT NULL, por TEXT)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS archivo_partes (id TEXT NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, n))")
+    db.prepare("CREATE TABLE IF NOT EXISTS archivo_partes (id TEXT NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, n))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sync_tokens (token TEXT PRIMARY KEY, nombre TEXT, creado TEXT NOT NULL, por TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS cache (k TEXT PRIMARY KEY, v TEXT, ts INTEGER)")
   ]);
   listo = true;
 }
@@ -84,6 +86,12 @@ async function leerDoc(db, col, id) {
 async function docsDe(db, col) {
   const { results } = await db.prepare("SELECT id, data FROM docs WHERE col = ?").bind(col).all();
   return results.map(r => Object.assign(JSON.parse(r.data), { id: r.id }));
+}
+function avanceObra(o) {
+  const rs = (o.rubros || []).filter(r => +r.presup > 0);
+  const tot = rs.reduce((s, r) => s + (+r.presup), 0);
+  if (tot) return Math.round(rs.reduce((s, r) => s + (+r.presup) * (Math.min(100, +r.avance || 0) / 100), 0) / tot * 100);
+  return +o.avance || 0;
 }
 const normal = t => String(t || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 async function guardarFotoPublica(db, buf, mime, prop, por) {
@@ -152,6 +160,68 @@ export async function onRequest(ctx) {
     }
     const bytes = row.data instanceof ArrayBuffer ? row.data : ArrayBuffer.isView(row.data) ? row.data : new Uint8Array(row.data);
     return new Response(bytes, { headers: { ...cache, "content-type": row.mime } });
+  }
+
+  // ---- Público: dólar blue del día (dolarapi.com, guardado 30 minutos) ----
+  if (ruta === "public/dolar" && m === "GET") {
+    const c = await db.prepare("SELECT v, ts FROM cache WHERE k = 'blue'").first();
+    if (c && Date.now() - c.ts < 30 * 60e3) return json(JSON.parse(c.v));
+    try {
+      const r = await fetch("https://dolarapi.com/v1/dolares/blue", { headers: { accept: "application/json" } });
+      const d = await r.json();
+      const v = { compra: d.compra, venta: d.venta, fecha: d.fechaActualizacion };
+      await db.prepare("INSERT OR REPLACE INTO cache (k, v, ts) VALUES ('blue', ?, ?)").bind(JSON.stringify(v), Date.now()).run();
+      return json(v);
+    } catch { return c ? json(JSON.parse(c.v)) : error("No se pudo consultar el dólar blue.", 502); }
+  }
+  // ---- Público: fotos y estado de las obras para la web ----
+  if (ruta === "public/obras" && m === "GET") {
+    const out = (await docsDe(db, "obras")).filter(o => o.idweb).map(o => ({ idweb: o.idweb, estadoWeb: o.estadoWeb || "", fotos: (o.bitacora || []).filter(b => b.web).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")).flatMap(b => b.fotos || []).slice(0, 12) }));
+    return json(out, 200, { "cache-control": "no-cache", "access-control-allow-origin": "*" });
+  }
+  // ---- Público: link del comprador de una unidad (avance y cuotas) ----
+  if (partes[0] === "public" && partes[1] === "obra" && /^[a-f0-9]{40}$/.test(partes[2] || "") && m === "GET") {
+    for (const o of await docsDe(db, "obras")) {
+      const v = (o.ventas || []).find(x => x.token === partes[2]);
+      if (!v) continue;
+      return json({
+        obra: { nombre: o.nombre, direccion: o.direccion, estado: o.estado, entrega: o.entrega, avance: avanceObra(o) },
+        unidad: { unidad: v.unidad, comprador: String(v.comprador || "").split(" ")[0], precio: v.precio, moneda: v.moneda || "USD", anticipo: v.anticipo, cuotas: (v.cuotas || []).map(c => ({ n: c.n, vence: c.vence, monto: c.monto, pagada: !!c.pagada, fecha: c.fecha || "" })) },
+        bitacora: (o.bitacora || []).filter(b => b.compradores !== false).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")).slice(0, 30).map(b => ({ fecha: b.fecha, texto: b.texto, fotos: b.fotos || [] }))
+      }, 200, { "cache-control": "no-store", "x-robots-tag": "noindex" });
+    }
+    return error("Este link no está activo. Pedile uno nuevo a GLEF.", 404);
+  }
+
+  // ---- Sincronización con Google Sheets (token propio, sin sesión) ----
+  if (partes[0] === "sync") {
+    const tk = req.headers.get("x-sync-token") || "";
+    const ok = /^[a-f0-9]{48}$/.test(tk) && await db.prepare("SELECT token FROM sync_tokens WHERE token = ?").bind(await sha(tk)).first();
+    if (!ok) { await anotarIntento(db, "ip:" + ip); return error("Token de sincronización inválido.", 401); }
+    if (ruta === "sync/obras" && m === "GET") {
+      const obras = (await docsDe(db, "obras")).map(o => ({ id: o.id, nombre: o.nombre, estado: o.estado }));
+      const movs = (await docsDe(db, "obmovs")).map(x => ({ id: x.id, obra: x.obra, fecha: x.fecha, tipo: x.tipo, descripcion: x.descripcion, rubro: x.rubro, categoria: x.categoria, ars: x.ars, blue: x.blue, usd: x.usd, proveedor: x.proveedor, estado: x.estado, fondos: x.fondos }));
+      return json({ obras, movs });
+    }
+    if (ruta === "sync/movs" && m === "POST") {
+      const b = await cuerpo(req);
+      const lista = Array.isArray(b?.movs) ? b.movs.slice(0, 500) : [];
+      const obras = new Set((await docsDe(db, "obras")).map(o => o.id));
+      const ahora = new Date().toISOString(), creados = [];
+      const st = [];
+      for (const x of lista) {
+        if (!obras.has(x.obra) || !x.fecha) continue;
+        const ars = +x.ars || 0, blue = +x.blue || 0, usd = +x.usd || (ars && blue ? Math.round(ars / blue * 100) / 100 : 0);
+        if (!ars && !usd) continue;
+        const id = "om-" + azar(8);
+        const data = { obra: x.obra, fecha: String(x.fecha).slice(0, 10), tipo: String(x.tipo || "Gasto").slice(0, 30), descripcion: String(x.descripcion || "").slice(0, 300), rubro: String(x.rubro || "").slice(0, 60), categoria: String(x.categoria || "").slice(0, 60), ars, blue, usd, proveedor: String(x.proveedor || "").slice(0, 80), estado: x.estado === "Pendiente" ? "Pendiente" : "Pagado", fondos: String(x.fondos || "").slice(0, 80), origen: "sheets" };
+        st.push(db.prepare("INSERT INTO docs (col, id, data, actualizado, por) VALUES ('obmovs', ?, ?, ?, 'sheets')").bind(id, JSON.stringify(data), ahora));
+        creados.push({ ref: x.ref, id });
+      }
+      for (let i = 0; i < st.length; i += 50) await db.batch(st.slice(i, i + 50));
+      return json({ ok: true, creados });
+    }
+    return error("No encontrado.", 404);
   }
 
   // ---- Público: link del propietario (solo lectura) ----
@@ -399,6 +469,14 @@ export async function onRequest(ctx) {
     ]);
     return json({ ok: true });
   }
+  if (ruta === "sync-token" && m === "POST") {
+    const t = azar(24);
+    await db.prepare("DELETE FROM sync_tokens").run();
+    await db.prepare("INSERT INTO sync_tokens (token, nombre, creado, por) VALUES (?, 'Google Sheets', ?, ?)").bind(await sha(t), new Date().toISOString(), yo.email).run();
+    return json({ ok: true, token: t });
+  }
+  if (ruta === "sync-token" && m === "DELETE") { await db.prepare("DELETE FROM sync_tokens").run(); return json({ ok: true }); }
+  if (ruta === "sync-token" && m === "GET") { const r = await db.prepare("SELECT creado FROM sync_tokens LIMIT 1").first(); return json({ activo: !!r, creado: r?.creado || null }); }
   if (ruta === "importar" && m === "POST") {
     const b = await cuerpo(req);
     const docs = Array.isArray(b?.docs) ? b.docs : [];

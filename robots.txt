@@ -3,6 +3,7 @@ Allow: /
 Disallow: /panel/
 Disallow: /portal/
 Disallow: /reclamo/
+Disallow: /obra/
 Allow: /api/public/
 Disallow: /api/
 

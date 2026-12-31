@@ -199,6 +199,35 @@ details.mas>div button:hover,details.mas>div a:hover{background:var(--soft);colo
 .cp-doc{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
 .cp-doc a{flex:1;font-weight:600;color:var(--brand);word-break:break-all}.cp-doc small{color:var(--muted)}
 .nota-a{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:14px;font-weight:600}
+.obras-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.obra-card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.obra-card:hover{border-color:var(--brand)}
+.obra-card:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px}
+.oc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.oc-top b{font-size:1.12rem}
+.oc-dir{color:var(--muted);font-size:.9rem}
+.oc-num{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;font-weight:700;font-size:1.02rem}
+.oc-num small{display:block;font-size:.75rem;color:var(--muted);font-weight:600}
+.oc-pie{color:var(--muted);font-size:.8rem}
+.pbar{height:9px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--brand);border-radius:5px}.pbar i.mal{background:var(--bad)}
+.o-volver{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-8px 0 12px}
+details.mas>div .rojo{color:var(--bad)}
+.tot-g{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;flex-wrap:wrap}.tot-g span{color:var(--muted);font-weight:600}.tot-g b{font-size:1.25rem}.tot-g small{color:var(--muted)}
+.barra select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-size:15px;color:var(--ink)}
+.rub-lista{display:grid;gap:10px;margin-bottom:14px}
+.rub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rub-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.rub-top span{color:var(--muted);font-weight:600;font-size:.92rem}
+.rub-in{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+.rub-in label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted)}
+.rub-in input{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}
+.fila-acc{display:flex;gap:8px;flex-wrap:wrap}
+.pres{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pres:first-of-type{border-top:0}.pres small{display:block;color:var(--muted)}.pres.eleg b{color:var(--ok)}
+.pres-m{text-align:right}.pres-a{display:flex;gap:6px}
+.bit-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:10px}
+.bit-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+ol.pasos-s{padding-left:20px;margin:0 0 12px}ol.pasos-s li{margin-bottom:6px}
+@media(max-width:600px){.pres{grid-template-columns:1fr auto}.pres-a{grid-column:1/-1}.rub-in{grid-template-columns:1fr 1fr auto}.oc-num{font-size:.95rem}}
 .media{display:grid;gap:10px}
 .media .tit{font-size:.88rem;font-weight:600;color:var(--muted)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
@@ -391,7 +420,7 @@ const ESQ = {
 };
 
 /* ===== estado ===== */
-const D = { props:[], contratos:[], cobros:[], clientes:[], agenda:[], movs:[], cargos:[], liquidaciones:[], reclamos:[], portales:[] };
+const D = { props:[], contratos:[], cobros:[], clientes:[], agenda:[], movs:[], cargos:[], liquidaciones:[], reclamos:[], portales:[], obras:[], obmovs:[], proveedores:[], obpres:[] };
 let db = null, listo = false;
 const UI = { ruta:"panel", q:"", f:"", mesCal:mesKey(new Date()), mesFin:mesKey(new Date()) };
 
@@ -399,6 +428,7 @@ const VISTAS = [
   ["panel","Panel","M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"],
   ["propiedades","Propiedades","M3 11 12 3l9 8v10h-6v-6H9v6H3z"],
   ["alquileres","Administración","M7 3h10v4H7zM4 9h16v12H4zm4 4v4h8v-4z"],
+  ["obras","Obras","M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01"],
   ["clientes","Clientes","M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.7 0-8 1.3-8 4v3h8v-3c0-1 .4-2 1.2-2.8A11 11 0 0 0 8 13zm8 0c-3 0-8 1.5-8 4.5V20h16v-2.5c0-3-5-4.5-8-4.5z"],
   ["agenda","Agenda","M7 2v3M17 2v3M3 8h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"],
   ["finanzas","Finanzas","M3 17l6-6 4 4 8-8M15 7h6v6"]
@@ -459,15 +489,15 @@ const chipEstado = e => {
 /* ===== navegación ===== */
 function nav(){
   const cuenta = { propiedades: D.props.filter(p => !/Vendido|Alquilado/.test(p.estado||"")).length, alquileres: D.contratos.filter(c => alertasContrato(c).length).length + D.reclamos.filter(r => r.estado === "Nuevo").length, agenda: D.agenda.filter(e => !e.hecho && dias(e.fecha) === 0).length };
-  const CORTO = { panel: "Inicio", propiedades: "Propiedades", alquileres: "Alquileres", clientes: "Clientes", agenda: "Agenda", finanzas: "Finanzas" };
-  const enMas = ["agenda", "finanzas"];
+  const CORTO = { panel: "Inicio", propiedades: "Propiedades", alquileres: "Alquileres", obras: "Obras", clientes: "Clientes", agenda: "Agenda", finanzas: "Finanzas" };
+  const enMas = ["clientes", "agenda", "finanzas"];
   $("nav").innerHTML = VISTAS.map(([id, t, d]) => `<a href="#${id}"${enMas.includes(id) ? ' class="pc"' : ""}${UI.ruta === id ? ' aria-current="page"' : ""}>${icono(d)}<span class="lg">${t}</span><span class="ct">${CORTO[id]}</span>${cuenta[id] ? `<span class="n">${cuenta[id]}</span>` : ""}</a>`).join("")
     + `<button type="button" class="mas-btn${enMas.includes(UI.ruta) ? " activo" : ""}" id="mas-btn" aria-label="Más opciones">${icono("M5 12h.01M12 12h.01M19 12h.01")}<span class="ct">Más</span>${cuenta.agenda ? `<span class="n">${cuenta.agenda}</span>` : ""}</button>`;
   $("mas-btn").onclick = abrirMas;
 }
 function abrirMas(){
   modal(`<h2>Más</h2><div class="mas-lista">
-    <a href="#agenda">Agenda</a><a href="#finanzas">Finanzas</a>
+    <a href="#clientes">Clientes</a><a href="#agenda">Agenda</a><a href="#finanzas">Finanzas</a>
     ${YO?.rol === "admin" ? `<button type="button" id="m-usu">Usuarios</button>` : ""}
     <button type="button" id="m-pass">Cambiar contraseña</button>
     <a href="/" target="_blank" rel="noopener">Ver la web</a>
@@ -491,7 +521,7 @@ addEventListener("hashchange", ir);
 /* ===== pintar ===== */
 function pintar(){
   nav();
-  const v = { panel:vPanel, propiedades:vProps, alquileres:vAdmin, clientes:vClientes, agenda:vAgenda, finanzas:vFin }[UI.ruta];
+  const v = { panel:vPanel, propiedades:vProps, alquileres:vAdmin, obras:vObras, clientes:vClientes, agenda:vAgenda, finanzas:vFin }[UI.ruta];
   v();
   
 }
@@ -1380,6 +1410,503 @@ function tabCargos(tabs){
   const prop = id => D.contratos.find(c => c.id === id)?.propiedad || "—";
   $("vista").innerHTML = tabs + filtroBarra(null, "Buscar por concepto") + `<p class="ayuda" style="margin:0 0 12px">Para cargar uno nuevo: en «Contratos y cobros», tocá «Más» en el contrato y después «Cargar gasto o cargo».</p>` + (lista.length ? `<div class="tabla scroll"><table class="stack"><thead><tr><th>Concepto</th><th>Propiedad</th><th>Mes</th><th>A cargo de</th><th style="text-align:right">Monto</th></tr></thead><tbody>${lista.map(x => `<tr data-cg="${esc(x.id)}"><td data-l="Concepto"><b>${esc(x.concepto)}</b><small>${esc(x.tipo || "")}</small></td><td data-l="Propiedad">${esc(prop(x.contrato))}</td><td data-l="Mes">${esc(mesTxt(x.mes))}</td><td data-l="A cargo">${esc(x.aCargo)}</td><td data-l="Monto" class="num">${plata(num(x.monto))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="vacio">Sin gastos ni cargos.</p>`);
   document.querySelectorAll("[data-cg]").forEach(tr => tr.onclick = () => { const x = D.cargos.find(y => y.id === tr.dataset.cg); abrirCargo(x.contrato, null, x.id); });
+}
+
+
+/* ===================== OBRAS ===================== */
+const RUBROS_TIPICOS = ["Proyecto y trámites", "Obrador y logística", "Estructura", "Albañilería y materiales gruesos", "Mano de obra general", "Instalación eléctrica", "Instalación sanitaria", "Gas y calefacción", "Durlock y cielorrasos", "Aberturas", "Pisos y revestimientos", "Pintura", "Terminaciones y amoblamiento", "Otros"];
+const TIPOS_MOV = ["Material", "Mano de Obra", "Gasto"];
+const CATS_MOV = ["Materiales", "Oficial", "Subcontratos", "Gastos Generales", "Transporte", "Otros"];
+const EST_OBRA = ["En proyecto", "En construcción", "Terminada"];
+const usd = n => "US$ " + (Math.round((+n || 0) * 100) / 100).toLocaleString("es-AR", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const ars = n => "$ " + Math.round(+n || 0).toLocaleString("es-AR");
+function rubroDe(desc, tipo){
+  const t = normal(desc);
+  const R = [
+    [/electr|luz|pilar|acometida|cable/, "Instalación eléctrica"], [/plomer|agua|sanitar|pluvial|bacha|grifer|cloaca|ventilacion/, "Instalación sanitaria"],
+    [/gas\b|gas |caldera|calefac|soldadura/, "Gas y calefacción"], [/hormig|pilot|hierro|vigueta|losa|loza|encofr|malla|estructur|excavac|bomba/, "Estructura"],
+    [/durlock|durlok|tectura|cielorras|placa/, "Durlock y cielorrasos"], [/pintur|impermeab/, "Pintura"], [/abertur|puerta|ventana|carpinter|aluminio/, "Aberturas"],
+    [/piso|ceramic|porcelan|revest/, "Pisos y revestimientos"], [/mueble|mesada|baranda|terminac|limpieza/, "Terminaciones y amoblamiento"],
+    [/honorar|proyecto|derecho|registr|calculo|seguro|amojon|plano|ingenier|certificado/, "Proyecto y trámites"],
+    [/contenedor|contemas|baño|banos|andamio|flete|camion|obrador|cerco/, "Obrador y logística"],
+    [/arena|cemento|ladrillo|arido|cantera|piedra|cal\b|material|corralon|darsie|deplano|de plano|bendito|marzo|esteban|ferret/, "Albañilería y materiales gruesos"]
+  ];
+  for(const [re, r] of R) if(re.test(t)) return r;
+  if(/mano de obra/.test(normal(tipo)) || /mano de obra|semanal|^mo /.test(t)) return "Mano de obra general";
+  return "Otros";
+}
+let BLUE = null;
+async function dolarBlue(){
+  if(BLUE && Date.now() - BLUE.t < 15 * 60e3) return BLUE.v;
+  try{ const d = await fetch("/api/public/dolar").then(r => r.json()); if(d.venta){ BLUE = { v: +d.venta, t: Date.now() }; return BLUE.v; } }catch{}
+  return null;
+}
+const movsDe = oid => D.obmovs.filter(x => x.obra === oid);
+const usdMov = x => +x.usd || (+x.ars && +x.blue ? +x.ars / +x.blue : 0);
+function resumenObra(o){
+  const ms = movsDe(o.id), gast = ms.reduce((s, x) => s + usdMov(x), 0), gastArs = ms.reduce((s, x) => s + (+x.ars || 0), 0);
+  const pend = ms.filter(x => x.estado === "Pendiente").reduce((s, x) => s + usdMov(x), 0);
+  const presup = (o.rubros || []).reduce((s, r) => s + (+r.presup || 0), 0) || +o.presupUSD || 0;
+  const rs = (o.rubros || []).filter(r => +r.presup > 0), tot = rs.reduce((s, r) => s + (+r.presup), 0);
+  const avance = tot ? Math.round(rs.reduce((s, r) => s + (+r.presup) * Math.min(100, +r.avance || 0) / 100, 0) / tot * 100) : (+o.avance || 0);
+  const ventas = o.ventas || [], vendido = ventas.filter(v => v.estado === "Vendida" || v.estado === "Reservada").reduce((s, v) => s + (+v.precio || 0), 0);
+  const precioTotal = ventas.reduce((s, v) => s + (+v.precio || 0), 0);
+  const cobrado = ventas.reduce((s, v) => s + (+v.anticipo || 0) + (v.cuotas || []).filter(c => c.pagada).reduce((a, c) => a + (+c.monto || 0), 0), 0);
+  const vencidas = ventas.flatMap(v => (v.cuotas || []).filter(c => !c.pagada && c.vence && c.vence < iso(hoy())).map(c => Object.assign({ venta: v }, c)));
+  const costoTotal = gast + (+o.loteUSD || 0);
+  return { gast, gastArs, pend, presup, avance, vendido, precioTotal, cobrado, vencidas, costoTotal, m2: +o.m2 || 0, resultado: precioTotal ? precioTotal - costoTotal : null };
+}
+const barra = (pct, mal) => `<div class="pbar"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(0)}%"${mal ? ' class="mal"' : ""}></i></div>`;
+
+/* ---------- vista principal ---------- */
+function vObras(){
+  if(UI.obra && D.obras.some(o => o.id === UI.obra)) return vObra(D.obras.find(o => o.id === UI.obra));
+  UI.obra = null; UI.tabO ||= "obras";
+  const tabs = `<div class="tabs" role="tablist">${[["obras", "Obras"], ["proveedores", "Proveedores"]].map(([id, t]) => `<button type="button" role="tab" data-tabo="${id}" aria-selected="${UI.tabO === id}">${t}</button>`).join("")}</div>`;
+  if(UI.tabO === "proveedores") return vProveedores(tabs);
+  cab("Obras", "Gastos, presupuestos, proveedores y ventas de cada obra, en dólares blue.", `<button class="btn" id="nv-obra">Nueva obra</button>`);
+  const orden = { "En construcción": 0, "En proyecto": 1, "Terminada": 2 };
+  const L = [...D.obras].sort((a, b) => (orden[a.estado] ?? 3) - (orden[b.estado] ?? 3) || (a.nombre || "").localeCompare(b.nombre || ""));
+  $("vista").innerHTML = tabs + (L.length ? `<div class="obras-grid">${L.map(o => { const r = resumenObra(o); const uso = r.presup ? r.gast / r.presup * 100 : 0; return `<button type="button" class="obra-card" data-obra="${esc(o.id)}">
+      <span class="oc-top"><b>${esc(o.nombre)}</b>${chipEstado(o.estado)}</span>
+      <span class="oc-dir">${esc(o.direccion || "")}</span>
+      <span class="oc-num"><span><small>Gastado</small>${usd(r.gast)}</span><span><small>${r.presup ? "Presupuesto" : "Costo por m²"}</small>${r.presup ? usd(r.presup) : (r.m2 ? usd(r.gast / r.m2) : "—")}</span><span><small>Avance</small>${r.avance} %</span></span>
+      ${r.presup ? barra(uso, uso > 100) + `<small class="oc-pie">${uso.toFixed(0)} % del presupuesto usado</small>` : ""}
+      ${r.vencidas.length ? `<span class="chip bad" style="margin-top:8px">${r.vencidas.length} cuota${r.vencidas.length > 1 ? "s" : ""} vencida${r.vencidas.length > 1 ? "s" : ""}</span>` : ""}
+    </button>`; }).join("")}</div>` : `<p class="vacio">Todavía no hay obras. Tocá «Nueva obra» para empezar.</p>`);
+  document.querySelectorAll("[data-tabo]").forEach(b => b.onclick = () => { UI.tabO = b.dataset.tabo; pintar(); });
+  document.querySelectorAll("[data-obra]").forEach(b => b.onclick = () => { UI.obra = b.dataset.obra; UI.tabD = "resumen"; pintar(); scrollTo(0, 0); });
+  $("nv-obra").onclick = () => editarObra(null);
+}
+
+function vObra(o){
+  UI.tabD ||= "resumen";
+  const r = resumenObra(o);
+  cab(o.nombre, [o.direccion, o.estado].filter(Boolean).join(" · "), `<button class="btn" id="o-gasto">Cargar gasto</button>`);
+  const T = [["resumen", "Resumen"], ["gastos", "Gastos"], ["rubros", "Rubros"], ["presupuestos", "Presupuestos"], ["ventas", "Ventas y cuotas"], ["bitacora", "Bitácora"]];
+  const head = `<div class="o-volver"><button type="button" class="btn sec chico" id="o-volver">‹ Obras</button>
+    <details class="mas"><summary class="btn chico sec">Más</summary><div>
+      <button type="button" id="o-editar">Editar obra</button><button type="button" id="o-xls">Descargar Excel</button>${YO?.rol === "admin" ? `<button type="button" id="o-sync">Sincronizar con Google Sheets</button>` : ""}<button type="button" id="o-borrar" class="rojo">Borrar obra</button>
+    </div></details></div>
+    <div class="tabs" role="tablist">${T.map(([id, t]) => `<button type="button" role="tab" data-tabd="${id}" aria-selected="${UI.tabD === id}">${t}${id === "ventas" && r.vencidas.length ? ` <span class="nb">${r.vencidas.length}</span>` : ""}</button>`).join("")}</div>`;
+  const cuerpo = { resumen: oResumen, gastos: oGastos, rubros: oRubros, presupuestos: oPresupuestos, ventas: oVentas, bitacora: oBitacora }[UI.tabD](o, r);
+  $("vista").innerHTML = head + cuerpo;
+  $("o-volver").onclick = () => { UI.obra = null; pintar(); };
+  $("o-gasto").onclick = () => editarGasto(o.id, null);
+  document.querySelectorAll("[data-tabd]").forEach(b => b.onclick = () => { UI.tabD = b.dataset.tabd; UI.q = ""; UI.f = ""; pintar(); });
+  const cierra = fn => () => { document.querySelector("details.mas")?.removeAttribute("open"); fn(); };
+  $("o-editar").onclick = cierra(() => editarObra(o.id));
+  $("o-xls").onclick = cierra(() => exportarExcel(o));
+  if($("o-sync")) $("o-sync").onclick = cierra(abrirSync);
+  $("o-borrar").onclick = async () => { const b = $("o-borrar"); if(b.dataset.ok !== "1"){ b.dataset.ok = "1"; b.textContent = "Tocá de nuevo: borra la obra (los gastos quedan)"; return; } try{ await api("doc/obras/" + encodeURIComponent(o.id), { method: "DELETE" }); sacarLocal("obras", o.id); UI.obra = null; pintar(); avisar("Obra borrada"); }catch(e){ avisar(e.message); } };
+  ({ resumen: oResumenEv, gastos: oGastosEv, rubros: oRubrosEv, presupuestos: oPresupuestosEv, ventas: oVentasEv, bitacora: oBitacoraEv })[UI.tabD](o, r);
+}
+
+/* ---------- resumen ---------- */
+function oResumen(o, r){
+  const ms = movsDe(o.id);
+  const porTipo = TIPOS_MOV.map(t => [t, ms.filter(x => x.tipo === t).reduce((s, x) => s + usdMov(x), 0)]).filter(x => x[1]);
+  const meses = {}; ms.forEach(x => { const k = (x.fecha || "").slice(0, 7); if(k) meses[k] = (meses[k] || 0) + usdMov(x); });
+  const mk = Object.keys(meses).sort().slice(-12), mx = Math.max(1, ...mk.map(k => meses[k]));
+  const exced = (o.rubros || []).filter(ru => +ru.presup && gastoRubro(o, ru.nombre) > +ru.presup);
+  const uso = r.presup ? r.gast / r.presup * 100 : 0;
+  return `<div class="kpis">
+    <div class="kpi dest"><div class="l">Gastado</div><div class="v">${usd(r.gast)}</div><div class="s">${ars(r.gastArs)} en pesos</div></div>
+    <div class="kpi"><div class="l">Presupuesto</div><div class="v">${r.presup ? usd(r.presup) : "—"}</div><div class="s">${r.presup ? uso.toFixed(0) + " % usado" : "Cargalo en Rubros"}</div></div>
+    <div class="kpi"><div class="l">Avance</div><div class="v">${r.avance} %</div><div class="s">${o.entrega ? "Entrega " + esc(o.entrega) : "&nbsp;"}</div></div>
+    <div class="kpi"><div class="l">Costo por m²</div><div class="v">${r.m2 ? usd(r.gast / r.m2) : "—"}</div><div class="s">${r.m2 ? "Con lote: " + usd(r.costoTotal / r.m2) : "Cargá los m² en Editar obra"}</div></div>
+  </div>
+  ${exced.length ? `<div class="nota-a" style="margin-bottom:14px">Rubros pasados de presupuesto: ${exced.map(x => esc(x.nombre)).join(", ")}.</div>` : ""}
+  ${r.pend ? `<div class="nota-a" style="margin-bottom:14px">Pagos pendientes: ${usd(r.pend)}.</div>` : ""}
+  <div class="cols">
+    <section class="caja"><h2>Resultado estimado</h2>
+      <div class="datos" style="margin-top:0"><div><span>Lote</span>${o.loteUSD ? usd(o.loteUSD) : "—"}</div><div><span>Construcción</span>${usd(r.gast)}</div><div><span>Costo total</span><b>${usd(r.costoTotal)}</b></div><div><span>Precio de venta (todas las unidades)</span>${r.precioTotal ? usd(r.precioTotal) : "—"}</div><div><span>Ganancia estimada</span><b style="color:${r.resultado < 0 ? "var(--bad)" : "var(--ok)"}">${r.resultado === null ? "Cargá las unidades en Ventas" : usd(r.resultado)}</b></div><div><span>Cobrado a compradores</span>${usd(r.cobrado)}</div></div>
+    </section>
+    <section class="caja"><h2>Gasto por tipo</h2>${porTipo.length ? `<div class="barras">${porTipo.map(([t, v]) => `<div class="fila-b"><span>${esc(t)}</span><span class="t"><i style="width:${(v / r.gast * 100).toFixed(1)}%"></i></span><b>${usd(v)}</b></div>`).join("")}</div>` : `<p class="vacio">Sin gastos cargados.</p>`}</section>
+    <section class="caja"><h2>Gasto por mes</h2>${mk.length ? `<div class="barras">${mk.map(k => `<div class="fila-b"><span style="text-transform:capitalize">${esc(mesTxt(k))}</span><span class="t"><i style="width:${(meses[k] / mx * 100).toFixed(1)}%"></i></span><b>${usd(meses[k])}</b></div>`).join("")}</div>` : `<p class="vacio">Sin gastos cargados.</p>`}</section>
+  </div>`;
+}
+function oResumenEv(){}
+const gastoRubro = (o, nombre) => movsDe(o.id).filter(x => (x.rubro || "Otros") === nombre).reduce((s, x) => s + usdMov(x), 0);
+
+/* ---------- gastos ---------- */
+function oGastos(o){
+  const ms = movsDe(o.id);
+  const meses = [...new Set(ms.map(x => (x.fecha || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+  const F = UI.fG ||= { mes: "", tipo: "", rubro: "", est: "" };
+  const L = ms.filter(x => (!F.mes || (x.fecha || "").startsWith(F.mes)) && (!F.tipo || x.tipo === F.tipo) && (!F.rubro || (x.rubro || "Otros") === F.rubro) && (!F.est || x.estado === F.est) && coincide(x, ["descripcion", "proveedor", "rubro"])).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  const tu = L.reduce((s, x) => s + usdMov(x), 0), ta = L.reduce((s, x) => s + (+x.ars || 0), 0);
+  const rubros = [...new Set([...(o.rubros || []).map(r => r.nombre), ...ms.map(x => x.rubro || "Otros")])].sort();
+  return `<div class="barra"><input type="search" id="q" placeholder="Buscar por descripción o proveedor" value="${esc(UI.q)}">
+    <select id="g-mes"><option value="">Todos los meses</option>${meses.map(k => `<option value="${k}"${F.mes === k ? " selected" : ""}>${esc(mesTxt(k))}</option>`).join("")}</select>
+    <select id="g-tipo"><option value="">Todos los tipos</option>${TIPOS_MOV.map(t => `<option${F.tipo === t ? " selected" : ""}>${t}</option>`).join("")}</select>
+    <select id="g-rubro"><option value="">Todos los rubros</option>${rubros.map(t => `<option${F.rubro === t ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
+    <select id="g-est"><option value="">Pagados y pendientes</option><option${F.est === "Pendiente" ? " selected" : ""}>Pendiente</option><option${F.est === "Pagado" ? " selected" : ""}>Pagado</option></select></div>
+    <div class="tot-g"><span>${L.length} movimiento${L.length === 1 ? "" : "s"}</span><b>${usd(tu)}</b><small>${ars(ta)}</small></div>
+    ${L.length ? `<div class="tabla scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Descripción</th><th>Rubro</th><th style="text-align:right">Pesos</th><th style="text-align:right">USD</th></tr></thead><tbody>${L.map(x => `<tr data-gasto="${esc(x.id)}"><td data-l="Fecha">${esc(fLarga(x.fecha))}</td><td data-l="Descripción"><b>${esc(x.descripcion || x.tipo)}</b><small>${esc([x.tipo, x.proveedor].filter(Boolean).join(" · "))}${x.estado === "Pendiente" ? ' · <span class="chip warn">Pendiente</span>' : ""}${x.comprobante ? " · con comprobante" : ""}</small></td><td data-l="Rubro">${esc(x.rubro || "Otros")}</td><td data-l="Pesos" class="num">${+x.ars ? ars(x.ars) : "—"}${+x.blue ? `<small>blue ${esc(Math.round(x.blue))}</small>` : ""}</td><td data-l="USD" class="num"><b>${usd(usdMov(x))}</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="vacio">No hay gastos con esos filtros.</p>`}`;
+}
+function oGastosEv(o){
+  const F = UI.fG;
+  [["g-mes", "mes"], ["g-tipo", "tipo"], ["g-rubro", "rubro"], ["g-est", "est"]].forEach(([id, k]) => $(id).onchange = () => { F[k] = $(id).value; pintar(); });
+  document.querySelectorAll("[data-gasto]").forEach(tr => tr.onclick = () => editarGasto(o.id, tr.dataset.gasto));
+}
+async function editarGasto(oid, id){
+  const o = D.obras.find(x => x.id === oid), prev = id ? D.obmovs.find(x => x.id === id) : null;
+  const v = Object.assign({ fecha: iso(hoy()), tipo: "Material", categoria: "Materiales", estado: "Pagado" }, prev || {});
+  const rubros = [...new Set([...(o.rubros || []).map(r => r.nombre), ...RUBROS_TIPICOS])];
+  const provs = [...new Set([...D.proveedores.map(p => p.nombre), ...D.obmovs.map(x => x.proveedor).filter(Boolean)])].sort();
+  let comp = v.comprobante || null;
+  modal(`<form id="fg" novalidate><h2>${prev ? "Editar gasto" : "Cargar gasto"}</h2><p class="ayuda" style="margin-top:0">${esc(o.nombre)}</p>
+    <div class="form">
+      <label class="full">Descripción<input id="g-desc" value="${esc(v.descripcion || "")}" placeholder="Mano de obra semana, hormigón, contenedor…"></label>
+      <label>Fecha<input type="date" id="g-fecha" value="${esc(v.fecha)}"></label>
+      <label>Tipo<select id="g-tipo2">${TIPOS_MOV.map(t => `<option${t === v.tipo ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Rubro<select id="g-rub"><option value=""></option>${rubros.map(t => `<option${t === v.rubro ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      <label>Categoría<select id="g-cat">${CATS_MOV.map(t => `<option${t === v.categoria ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="full">Proveedor<input id="g-prov" list="dl-prov" value="${esc(v.proveedor || "")}"><datalist id="dl-prov">${provs.map(p => `<option value="${esc(p)}">`).join("")}</datalist></label>
+      <label>Monto en pesos<input id="g-ars" inputmode="decimal" value="${esc(v.ars ?? "")}"></label>
+      <label>Dólar blue<input id="g-blue" inputmode="decimal" value="${esc(v.blue ?? "")}" placeholder="Buscando…"></label>
+      <label>Monto en dólares<input id="g-usd" inputmode="decimal" value="${esc(v.usd ?? "")}"></label>
+      <label>Estado<select id="g-est2">${["Pagado", "Pendiente"].map(t => `<option${t === v.estado ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="full">De dónde salió la plata (opcional)<input id="g-fon" value="${esc(v.fondos || "")}" placeholder="Fondo de obra, venta, aporte…"></label>
+      <div class="full media"><span class="tit">Comprobante o factura</span><div id="g-comp"></div><div class="fila"><label class="subir">Subir foto o PDF<input type="file" id="g-in" accept="image/*,application/pdf"></label></div></div>
+      <label class="full">Notas<textarea id="g-not">${esc(v.notas || "")}</textarea></label>
+    </div>
+    <div class="pies">${prev ? `<button type="button" class="btn peligro" id="g-del">Borrar</button>` : "<span></span>"}<div><button type="button" class="btn sec" data-cerrar>Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form>`, async () => {
+    const pintaC = () => $("g-comp").innerHTML = comp ? `<div class="cp-doc"><a href="/api/archivo/${esc(comp.id)}" target="_blank" rel="noopener">${esc(comp.nombre)}</a><button type="button" class="btn chico peligro" id="g-qc" aria-label="Quitar">✕</button></div>` : "";
+    pintaC();
+    const calc = () => { const a = num(val("g-ars")), b = num(val("g-blue")); if(a && b) $("g-usd").value = (Math.round(a / b * 100) / 100).toString().replace(".", ","); };
+    $("g-ars").addEventListener("input", calc); $("g-blue").addEventListener("input", calc);
+    $("g-desc").addEventListener("change", () => { if(!$("g-rub").value) $("g-rub").value = rubroDe(val("g-desc"), val("g-tipo2")); });
+    $("g-tipo2").addEventListener("change", () => { const t = val("g-tipo2"); $("g-cat").value = t === "Material" ? "Materiales" : t === "Mano de Obra" ? "Oficial" : $("g-cat").value; });
+    document.addEventListener("click", function q(e){ if(e.target.id === "g-qc"){ comp = null; pintaC(); } if(!$("fg")) document.removeEventListener("click", q); });
+    $("g-in").onchange = async ev => {
+      const f = ev.target.files[0]; ev.target.value = ""; if(!f) return;
+      $("g-comp").innerHTML = `<p class="ayuda">Subiendo…</p>`;
+      try{
+        let blob = f, mime = f.type || "application/pdf"; if(/^image\//.test(mime)){ blob = await achicar(f); mime = "image/jpeg"; }
+        const r = await fetch("/api/archivo?contrato=" + encodeURIComponent("obra:" + oid) + "&nombre=" + encodeURIComponent(f.name), { method: "POST", headers: { "x-glef": "1", "content-type": mime }, body: blob, credentials: "same-origin" });
+        const d = await r.json(); if(!r.ok) throw new Error(d.error); comp = { id: d.id, nombre: f.name };
+      }catch(e){ avisar(e.message); }
+      pintaC();
+    };
+    if(!prev?.blue){ const b = await dolarBlue(); if($("g-blue") && !val("g-blue")){ $("g-blue").value = b || ""; $("g-blue").placeholder = b ? "" : "Cargalo a mano"; calc(); } }
+    if(prev) $("g-del").onclick = async () => { const b = $("g-del"); if(b.dataset.ok !== "1"){ b.dataset.ok = "1"; b.textContent = "¿Seguro?"; return; } cerrar(); try{ await api("doc/obmovs/" + encodeURIComponent(prev.id), { method: "DELETE" }); sacarLocal("obmovs", prev.id); ultimo = { col: "obmovs", id: prev.id, antes: stripId(prev) }; pintar(); avisar("Gasto borrado", true); }catch(e){ avisar(e.message); } };
+    $("fg").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const a = num(val("g-ars")), b = num(val("g-blue")), u = num(val("g-usd")) || (a && b ? Math.round(a / b * 100) / 100 : 0);
+      if(!val("g-desc") || !(a || u)){ avisar("Completá la descripción y el monto."); return; }
+      const data = Object.assign(prev ? stripId(prev) : {}, { obra: oid, fecha: val("g-fecha"), tipo: val("g-tipo2"), rubro: val("g-rub") || rubroDe(val("g-desc"), val("g-tipo2")), categoria: val("g-cat"), descripcion: val("g-desc"), proveedor: val("g-prov"), ars: a, blue: b, usd: u, estado: val("g-est2"), fondos: val("g-fon"), notas: val("g-not"), comprobante: comp });
+      cerrar(); await escribir("obmovs", prev ? prev.id : nuevoId("om"), data, prev ? stripId(prev) : null);
+    });
+  });
+}
+
+/* ---------- rubros ---------- */
+function oRubros(o){
+  const rs = o.rubros || [];
+  const extra = [...new Set(movsDe(o.id).map(x => x.rubro || "Otros"))].filter(n => !rs.some(r => r.nombre === n));
+  return `<p class="ayuda" style="margin:0 0 12px">Cargá el presupuesto en dólares y el avance de cada rubro. El gastado sale solo de los gastos de ese rubro, y el avance general se calcula con estos datos.</p>
+  ${rs.length ? `<div class="rub-lista">${rs.map((r, i) => { const g = gastoRubro(o, r.nombre), p = +r.presup || 0, pct = p ? g / p * 100 : 0; return `<div class="rub"><div class="rub-top"><b>${esc(r.nombre)}</b><span>${usd(g)}${p ? " de " + usd(p) : ""}</span></div>${p ? barra(pct, pct > 100) : ""}
+    <div class="rub-in"><label>Presupuesto US$<input inputmode="decimal" data-rp="${i}" value="${esc(r.presup ?? "")}"></label><label>Avance %<input inputmode="numeric" data-ra="${i}" value="${esc(r.avance ?? "")}"></label><button type="button" class="btn chico peligro" data-rq="${i}" aria-label="Quitar rubro">✕</button></div></div>`; }).join("")}</div>` : `<p class="vacio">Sin rubros cargados.</p>`}
+  ${extra.length ? `<p class="ayuda">Rubros con gastos que no están en la lista: ${extra.map(esc).join(", ")}.</p>` : ""}
+  <div class="fila-acc"><button type="button" class="btn sec chico" id="r-tip">${rs.length ? "Agregar los que faltan de la lista típica" : "Usar rubros típicos"}</button><button type="button" class="btn sec chico" id="r-add">Agregar rubro</button><button type="button" class="btn" id="r-ok">Guardar rubros</button></div>`;
+}
+function oRubrosEv(o){
+  let rs = (o.rubros || []).map(r => Object.assign({}, r));
+  const leer = () => { document.querySelectorAll("[data-rp]").forEach(el => rs[+el.dataset.rp].presup = num(el.value) || ""); document.querySelectorAll("[data-ra]").forEach(el => rs[+el.dataset.ra].avance = Math.min(100, num(el.value)) || ""); };
+  const guardar = async () => { leer(); const antes = stripId(o); await escribir("obras", o.id, Object.assign(stripId(o), { rubros: rs }), antes); };
+  $("r-ok").onclick = guardar;
+  $("r-tip").onclick = async () => { leer(); RUBROS_TIPICOS.forEach(n => { if(!rs.some(r => r.nombre === n)) rs.push({ nombre: n, presup: "", avance: "" }); }); await guardar(); };
+  $("r-add").onclick = () => modal(`<form id="fr"><h2>Agregar rubro</h2><div class="form"><label class="full">Nombre<input id="r-nom"></label></div><div class="pies"><span></span><div><button type="button" class="btn sec" data-cerrar>Cancelar</button><button class="btn">Agregar</button></div></div></form>`, () => $("fr").onsubmit = async e => { e.preventDefault(); if(!val("r-nom")) return; leer(); rs.push({ nombre: val("r-nom"), presup: "", avance: "" }); cerrar(); await guardar(); });
+  document.querySelectorAll("[data-rq]").forEach(b => b.onclick = async () => { if(b.dataset.ok !== "1"){ b.dataset.ok = "1"; b.textContent = "¿Seguro?"; return; } leer(); rs.splice(+b.dataset.rq, 1); await guardar(); });
+}
+
+/* ---------- presupuestos ---------- */
+function oPresupuestos(o){
+  const ps = D.obpres.filter(p => p.obra === o.id);
+  const rubros = [...new Set(ps.map(p => p.rubro))].sort();
+  return `<p class="ayuda" style="margin:0 0 12px">Cargá los presupuestos que te pasan para cada rubro y compará. Al elegir uno, pasa a ser el presupuesto del rubro y el proveedor queda con ese saldo a pagar.</p>
+    ${rubros.length ? rubros.map(ru => `<section class="caja" style="margin-bottom:12px"><h2>${esc(ru)}</h2>${ps.filter(p => p.rubro === ru).sort((a, b) => usdPres(a) - usdPres(b)).map(p => `<div class="pres${p.elegido ? " eleg" : ""}"><div><b>${esc(p.proveedor || "Sin proveedor")}</b><small>${esc(fLarga(p.fecha))}${p.notas ? " · " + esc(p.notas) : ""}${p.archivo ? ` · <a href="/api/archivo/${esc(p.archivo.id)}" target="_blank" rel="noopener">ver archivo</a>` : ""}</small></div><div class="pres-m"><b>${p.moneda === "ARS" ? ars(p.monto) : usd(p.monto)}</b>${p.moneda === "ARS" && p.blue ? `<small>${usd(usdPres(p))}</small>` : ""}</div><div class="pres-a">${p.elegido ? '<span class="chip ok">Elegido</span>' : `<button type="button" class="btn chico" data-elegir="${esc(p.id)}">Elegir</button>`}<button type="button" class="btn chico sec" data-pres="${esc(p.id)}">Editar</button></div></div>`).join("")}</section>`).join("") : `<p class="vacio">Sin presupuestos cargados.</p>`}
+    <button type="button" class="btn" id="p-nuevo">Cargar presupuesto</button>`;
+}
+const usdPres = p => p.moneda === "ARS" ? (+p.blue ? +p.monto / +p.blue : 0) : +p.monto || 0;
+function oPresupuestosEv(o){
+  $("p-nuevo").onclick = () => editarPres(o, null);
+  document.querySelectorAll("[data-pres]").forEach(b => b.onclick = () => editarPres(o, b.dataset.pres));
+  document.querySelectorAll("[data-elegir]").forEach(b => b.onclick = async () => {
+    const p = D.obpres.find(x => x.id === b.dataset.elegir);
+    for(const q of D.obpres.filter(x => x.obra === o.id && x.rubro === p.rubro && x.elegido && x.id !== p.id)) await escribir("obpres", q.id, Object.assign(stripId(q), { elegido: false }), stripId(q));
+    await escribir("obpres", p.id, Object.assign(stripId(p), { elegido: true }), stripId(p));
+    const oo = D.obras.find(x => x.id === o.id), rs = (oo.rubros || []).map(r => Object.assign({}, r)), i = rs.findIndex(r => r.nombre === p.rubro), mto = Math.round(usdPres(p));
+    if(i >= 0) rs[i].presup = mto; else rs.push({ nombre: p.rubro, presup: mto, avance: "" });
+    await escribir("obras", o.id, Object.assign(stripId(oo), { rubros: rs }), stripId(oo));
+    if(p.proveedor && !D.proveedores.some(x => normal(x.nombre) === normal(p.proveedor))) await escribir("proveedores", nuevoId("prv"), { nombre: p.proveedor, rubro: p.rubro }, null);
+  });
+}
+async function editarPres(o, id){
+  const prev = id ? D.obpres.find(x => x.id === id) : null;
+  const v = Object.assign({ fecha: iso(hoy()), moneda: "USD", rubro: "" }, prev || {});
+  const rubros = [...new Set([...(o.rubros || []).map(r => r.nombre), ...RUBROS_TIPICOS])];
+  const provs = [...new Set(D.proveedores.map(p => p.nombre))].sort();
+  let arch = v.archivo || null;
+  modal(`<form id="fp" novalidate><h2>${prev ? "Editar" : "Cargar"} presupuesto</h2><p class="ayuda" style="margin-top:0">${esc(o.nombre)}</p>
+    <div class="form">
+      <label>Rubro<select id="p-rub">${rubros.map(t => `<option${t === v.rubro ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      <label>Proveedor<input id="p-prov" list="dl-prov2" value="${esc(v.proveedor || "")}"><datalist id="dl-prov2">${provs.map(p => `<option value="${esc(p)}">`).join("")}</datalist></label>
+      <label>Monto<input id="p-monto" inputmode="decimal" value="${esc(v.monto ?? "")}"></label>
+      <label>Moneda<select id="p-mon">${["USD", "ARS"].map(t => `<option${t === v.moneda ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Fecha<input type="date" id="p-fecha" value="${esc(v.fecha)}"></label>
+      <label>Dólar blue (si es en pesos)<input id="p-blue" inputmode="decimal" value="${esc(v.blue ?? "")}"></label>
+      <label class="full">Qué incluye / notas<input id="p-not" value="${esc(v.notas || "")}" placeholder="Materiales incluidos, plazo, forma de pago…"></label>
+      <div class="full media"><span class="tit">Archivo del presupuesto</span><div id="p-arch"></div><div class="fila"><label class="subir">Subir foto o PDF<input type="file" id="p-in" accept="image/*,application/pdf"></label></div></div>
+    </div>
+    <div class="pies">${prev ? `<button type="button" class="btn peligro" id="p-del">Borrar</button>` : "<span></span>"}<div><button type="button" class="btn sec" data-cerrar>Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form>`, async () => {
+    const pintaA = () => $("p-arch").innerHTML = arch ? `<div class="cp-doc"><a href="/api/archivo/${esc(arch.id)}" target="_blank" rel="noopener">${esc(arch.nombre)}</a></div>` : "";
+    pintaA();
+    if(!val("p-blue")){ const b = await dolarBlue(); if(b && $("p-blue")) $("p-blue").value = b; }
+    $("p-in").onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ""; if(!f) return; $("p-arch").innerHTML = `<p class="ayuda">Subiendo…</p>`; try{ let blob = f, mime = f.type || "application/pdf"; if(/^image\//.test(mime)){ blob = await achicar(f); mime = "image/jpeg"; } const r = await fetch("/api/archivo?contrato=" + encodeURIComponent("obra:" + o.id) + "&nombre=" + encodeURIComponent(f.name), { method: "POST", headers: { "x-glef": "1", "content-type": mime }, body: blob, credentials: "same-origin" }); const d = await r.json(); if(!r.ok) throw new Error(d.error); arch = { id: d.id, nombre: f.name }; }catch(e){ avisar(e.message); } pintaA(); };
+    if(prev) $("p-del").onclick = async () => { cerrar(); try{ await api("doc/obpres/" + encodeURIComponent(prev.id), { method: "DELETE" }); sacarLocal("obpres", prev.id); pintar(); }catch(e){ avisar(e.message); } };
+    $("fp").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if(!num(val("p-monto"))){ avisar("Cargá el monto."); return; }
+      const data = Object.assign(prev ? stripId(prev) : {}, { obra: o.id, rubro: val("p-rub"), proveedor: val("p-prov"), monto: num(val("p-monto")), moneda: val("p-mon"), fecha: val("p-fecha"), blue: num(val("p-blue")) || "", notas: val("p-not"), archivo: arch, elegido: prev?.elegido || false });
+      cerrar(); await escribir("obpres", prev ? prev.id : nuevoId("pre"), data, prev ? stripId(prev) : null);
+    });
+  });
+}
+
+/* ---------- ventas y cuotas ---------- */
+function oVentas(o, r){
+  const vs = o.ventas || [];
+  return `<div class="kpis"><div class="kpi"><div class="l">Precio de todas las unidades</div><div class="v">${usd(r.precioTotal)}</div></div><div class="kpi"><div class="l">Vendido o reservado</div><div class="v">${usd(r.vendido)}</div></div><div class="kpi"><div class="l">Cobrado</div><div class="v">${usd(r.cobrado)}</div></div><div class="kpi"><div class="l">Cuotas vencidas</div><div class="v" style="color:${r.vencidas.length ? "var(--bad)" : "inherit"}">${r.vencidas.length}</div></div></div>
+  ${vs.length ? vs.map((v, i) => { const cs = v.cuotas || [], pag = cs.filter(c => c.pagada).length, cob = (+v.anticipo || 0) + cs.filter(c => c.pagada).reduce((s, c) => s + (+c.monto || 0), 0); return `<article class="contrato"><div class="cab"><div><h3>${esc(v.unidad || "Unidad " + (i + 1))}</h3><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${chipEstado(v.estado || "Disponible")}${cs.some(c => !c.pagada && c.vence && c.vence < iso(hoy())) ? '<span class="chip bad">Cuota vencida</span>' : ""}</div></div>
+    <div class="acc-c"><button class="btn chico sec" data-vedit="${i}">Editar</button>${v.comprador ? `<button class="btn chico sec" data-vlink="${i}">Link del comprador</button>` : ""}</div></div>
+    <div class="datos"><div><span>Precio</span>${usd(v.precio)}</div><div><span>Comprador</span>${esc(v.comprador || "—")}</div><div><span>Anticipo</span>${v.anticipo ? usd(v.anticipo) : "—"}</div><div><span>Cobrado</span>${usd(cob)}${v.precio ? `<small style="display:block;color:var(--muted)">Falta ${usd((+v.precio || 0) - cob)}</small>` : ""}</div><div><span>Cuotas</span>${cs.length ? pag + " de " + cs.length + " pagadas" : "—"}</div></div>
+    ${cs.length ? `<div class="cobros">${cs.map((c, j) => `<button type="button" class="mes ${c.pagada ? "pagado" : c.vence < iso(hoy()) ? "pendiente" : "futuro"}" data-cuota="${i}|${j}"><b>Cuota ${esc(c.n || j + 1)}</b><small>${usd(c.monto)} · ${c.pagada ? "pagada" : "vence " + esc(fLarga(c.vence))}</small></button>`).join("")}</div>` : ""}</article>`; }).join("") : `<p class="vacio">Cargá las unidades de la obra para ver el resultado y seguir los cobros.</p>`}
+  <button type="button" class="btn" id="v-nueva">Agregar unidad</button>`;
+}
+function oVentasEv(o){
+  $("v-nueva").onclick = () => editarVenta(o, null);
+  document.querySelectorAll("[data-vedit]").forEach(b => b.onclick = () => editarVenta(o, +b.dataset.vedit));
+  document.querySelectorAll("[data-vlink]").forEach(b => b.onclick = () => linkComprador(o, +b.dataset.vlink));
+  document.querySelectorAll("[data-cuota]").forEach(b => b.onclick = () => { const [i, j] = b.dataset.cuota.split("|").map(Number); abrirCuota(o, i, j); });
+}
+function editarVenta(o, i){
+  const vs = (o.ventas || []).map(v => Object.assign({}, v)), v = i === null ? { estado: "Disponible", moneda: "USD", cuotas: [] } : vs[i];
+  modal(`<form id="fv" novalidate><h2>${i === null ? "Agregar unidad" : esc(v.unidad || "Unidad")}</h2>
+    <div class="form">
+      <label>Unidad<input id="v-uni" value="${esc(v.unidad || "")}" placeholder="Dúplex 1, Local A…"></label>
+      <label>Estado<select id="v-est">${["Disponible", "Reservada", "Vendida"].map(t => `<option${t === v.estado ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Precio (US$)<input id="v-pre" inputmode="decimal" value="${esc(v.precio ?? "")}"></label>
+      <label>Anticipo cobrado (US$)<input id="v-ant" inputmode="decimal" value="${esc(v.anticipo ?? "")}"></label>
+      <label>Comprador<input id="v-comp" value="${esc(v.comprador || "")}"></label>
+      <label>Teléfono<input id="v-tel" type="tel" value="${esc(v.tel || "")}"></label>
+      <div class="full"><span class="ayuda" style="display:block;margin:0 0 6px">${(v.cuotas || []).length ? `Tiene ${v.cuotas.length} cuotas cargadas. Si generás un plan nuevo, reemplaza las cuotas que no están pagadas.` : "Plan de cuotas (opcional)"}</span>
+        <div class="form" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>Cantidad<input id="v-n" inputmode="numeric"></label><label>Monto (US$)<input id="v-mc" inputmode="decimal"></label><label>Primer vencimiento<input type="date" id="v-pv"></label></div></div>
+      <label class="full">Notas<textarea id="v-not">${esc(v.notas || "")}</textarea></label>
+    </div>
+    <div class="pies">${i !== null ? `<button type="button" class="btn peligro" id="v-del">Quitar</button>` : "<span></span>"}<div><button type="button" class="btn sec" data-cerrar>Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form>`, () => {
+    const guardar = async lista => { const antes = stripId(o); await escribir("obras", o.id, Object.assign(stripId(o), { ventas: lista }), antes); };
+    if(i !== null) $("v-del").onclick = async () => { const b = $("v-del"); if(b.dataset.ok !== "1"){ b.dataset.ok = "1"; b.textContent = "¿Seguro?"; return; } vs.splice(i, 1); cerrar(); await guardar(vs); };
+    $("fv").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const nv = Object.assign(v, { unidad: val("v-uni"), estado: val("v-est"), precio: num(val("v-pre")) || "", anticipo: num(val("v-ant")) || "", comprador: val("v-comp"), tel: val("v-tel"), notas: val("v-not"), moneda: "USD" });
+      const n = +val("v-n"), mc = num(val("v-mc")), pv = val("v-pv");
+      if(n && mc && pv){ const pagas = (nv.cuotas || []).filter(c => c.pagada), d0 = parseF(pv); nv.cuotas = pagas.concat(Array.from({ length: n }, (_, k) => ({ n: pagas.length + k + 1, vence: iso(addMeses(d0, k)), monto: mc, pagada: false }))); }
+      if(i === null) vs.push(nv); else vs[i] = nv;
+      cerrar(); await guardar(vs);
+    });
+  });
+}
+function abrirCuota(o, i, j){
+  const vs = (o.ventas || []).map(v => Object.assign({}, v, { cuotas: (v.cuotas || []).map(c => Object.assign({}, c)) })), v = vs[i], c = v.cuotas[j];
+  const txt = `Hola ${primerNombre(v.comprador)}, te escribo de GLEF por ${v.unidad || "tu unidad"} en ${o.nombre}: te recuerdo la cuota ${c.n} de ${usd(c.monto)}${c.vence < iso(hoy()) ? ", que venció el " + fLarga(c.vence) : " con vencimiento el " + fLarga(c.vence)}. ¡Gracias!`;
+  modal(`<h2>Cuota ${esc(c.n)} · ${esc(v.unidad || "")}</h2><div class="datos"><div><span>Monto</span>${usd(c.monto)}</div><div><span>Vence</span>${esc(fLarga(c.vence))}</div><div><span>Estado</span>${c.pagada ? "Pagada el " + esc(fLarga(c.fecha)) : "Pendiente"}</div></div>
+    ${c.pagada ? "" : `<div class="form" style="margin-top:12px"><label>Fecha de pago<input type="date" id="c-fecha" value="${iso(hoy())}"></label></div>`}
+    <div class="pies">${!c.pagada && waUrl(v.tel) ? `<a class="btn sec" target="_blank" rel="noopener" href="${waUrl(v.tel)}?text=${encodeURIComponent(txt)}">Recordar por WhatsApp</a>` : "<span></span>"}<div><button type="button" class="btn sec" data-cerrar>Cerrar</button><button type="button" class="btn" id="c-ok">${c.pagada ? "Marcar como no pagada" : "Marcar pagada"}</button></div></div>`, () => {
+    $("c-ok").onclick = async () => { if(c.pagada){ c.pagada = false; c.fecha = ""; } else { c.pagada = true; c.fecha = val("c-fecha"); } cerrar(); const antes = stripId(o); await escribir("obras", o.id, Object.assign(stripId(o), { ventas: vs }), antes); };
+  });
+}
+async function linkComprador(o, i){
+  const vs = (o.ventas || []).map(v => Object.assign({}, v)), v = vs[i];
+  if(!v.token){ v.token = token40(); await escribir("obras", o.id, Object.assign(stripId(o), { ventas: vs }), stripId(o)); }
+  const link = location.origin + "/obra/#" + v.token;
+  const txt = `Hola ${primerNombre(v.comprador)}, te paso tu link de GLEF para seguir el avance de ${o.nombre} con fotos y ver tu plan de cuotas: ${link}`;
+  compartirLink("Link del comprador", `${esc(v.comprador)} ve el avance de la obra, las fotos de la bitácora y sus cuotas. No ve costos ni otros compradores.`, link, v.tel, txt, async () => { const oo = D.obras.find(x => x.id === o.id), l = (oo.ventas || []).map(x => Object.assign({}, x)); delete l[i].token; await escribir("obras", o.id, Object.assign(stripId(oo), { ventas: l }), stripId(oo)); avisar("Link desactivado."); });
+}
+
+/* ---------- bitácora ---------- */
+function oBitacora(o){
+  const bs = [...(o.bitacora || [])].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  return `<p class="ayuda" style="margin:0 0 12px">Un registro del avance con fotos. Lo que marques «Mostrar en la web» aparece en «Nuestros desarrollos»${o.idweb ? "" : " (para eso, vinculá la obra a la web en Editar obra)"}; los compradores con link ven toda la bitácora.</p>
+    <button type="button" class="btn" id="b-nueva" style="margin-bottom:14px">Nueva entrada</button>
+    ${bs.length ? bs.map(b => `<article class="contrato bit"><div class="cab"><div><h3>${esc(fLarga(b.fecha))}</h3><div style="margin-top:4px;display:flex;gap:6px">${b.web ? '<span class="chip ok">En la web</span>' : ""}</div></div><button class="btn chico sec" data-bit="${esc(b.id)}">Editar</button></div>${b.texto ? `<p style="margin:10px 0 0">${esc(b.texto)}</p>` : ""}${(b.fotos || []).length ? `<div class="bit-fotos">${b.fotos.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}</article>`).join("") : `<p class="vacio">Sin entradas todavía.</p>`}`;
+}
+function oBitacoraEv(o){
+  $("b-nueva").onclick = () => editarBit(o, null);
+  document.querySelectorAll("[data-bit]").forEach(b => b.onclick = () => editarBit(o, b.dataset.bit));
+}
+function editarBit(o, id){
+  const bs = (o.bitacora || []).map(b => Object.assign({}, b)), prev = id ? bs.find(b => b.id === id) : null;
+  const v = Object.assign({ fecha: iso(hoy()), fotos: [], web: false }, prev || {});
+  let fotos = [...v.fotos], sub = 0;
+  modal(`<form id="fb" novalidate><h2>${prev ? "Editar entrada" : "Nueva entrada"}</h2>
+    <div class="form"><label>Fecha<input type="date" id="b-fecha" value="${esc(v.fecha)}"></label><span></span>
+      <label class="full">Qué se hizo<textarea id="b-txt" placeholder="Se terminó la losa del primer piso…">${esc(v.texto || "")}</textarea></label>
+      <div class="full media"><span class="tit">Fotos</span><div class="thumbs" id="b-fotos"></div><div class="fila"><label class="subir">Agregar fotos<input type="file" id="b-in" accept="image/*" multiple></label></div></div>
+      <label class="full chk"><input type="checkbox" id="b-web"${v.web ? " checked" : ""}> Mostrar estas fotos en la web</label>
+    </div>
+    <div class="pies">${prev ? `<button type="button" class="btn peligro" id="b-del">Borrar</button>` : "<span></span>"}<div><button type="button" class="btn sec" data-cerrar>Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form>`, () => {
+    const pintaF = () => { $("b-fotos").innerHTML = fotos.map((u, i) => `<div class="th"><img src="${esc(u)}" alt=""><span class="acc"><span></span><button type="button" data-bf="${i}" aria-label="Quitar">✕</button></span></div>`).join("") + (sub ? `<div class="th subiendo">Subiendo…</div>` : ""); document.querySelectorAll("[data-bf]").forEach(b => b.onclick = () => { fotos.splice(+b.dataset.bf, 1); pintaF(); }); };
+    pintaF();
+    $("b-in").onchange = async ev => { const fs = [...ev.target.files]; ev.target.value = ""; for(const f of fs){ sub++; pintaF(); try{ const b = await achicar(f); const d = await enviar(b, "image/jpeg"); fotos.push(d.url); }catch(e){ avisar(e.message); } sub--; pintaF(); } };
+    const guardar = async lista => { const oo = D.obras.find(x => x.id === o.id); await escribir("obras", o.id, Object.assign(stripId(oo), { bitacora: lista }), stripId(oo)); };
+    if(prev) $("b-del").onclick = async () => { const b = $("b-del"); if(b.dataset.ok !== "1"){ b.dataset.ok = "1"; b.textContent = "¿Seguro?"; return; } cerrar(); await guardar(bs.filter(x => x.id !== id)); };
+    $("fb").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if(sub){ avisar("Esperá a que terminen de subir las fotos."); return; }
+      const e = { id: prev?.id || nuevoId("bit"), fecha: val("b-fecha"), texto: val("b-txt"), fotos, web: $("b-web").checked };
+      cerrar(); await guardar(prev ? bs.map(x => x.id === id ? e : x) : bs.concat(e));
+    });
+  });
+}
+
+/* ---------- obra: crear / editar ---------- */
+function editarObra(id){
+  const prev = id ? D.obras.find(x => x.id === id) : null;
+  const v = Object.assign({ estado: "En construcción" }, prev || {});
+  modal(`<form id="fo" novalidate><h2>${prev ? "Editar obra" : "Nueva obra"}</h2>
+    <div class="form">
+      <label class="full">Nombre<input id="o-nom" value="${esc(v.nombre || "")}" placeholder="Dúplex Quebradas 2"></label>
+      <label class="full">Dirección<input id="o-dir" value="${esc(v.direccion || "")}"></label>
+      <label>Estado<select id="o-est">${EST_OBRA.map(t => `<option${t === v.estado ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Inicio<input type="date" id="o-ini" value="${esc(v.inicio || "")}"></label>
+      <label>Entrega estimada<input id="o-ent" value="${esc(v.entrega || "")}" placeholder="Ene/feb 2027"></label>
+      <label>Metros cuadrados<input id="o-m2" inputmode="decimal" value="${esc(v.m2 ?? "")}"></label>
+      <label>Valor del lote (US$)<input id="o-lote" inputmode="decimal" value="${esc(v.loteUSD ?? "")}"></label>
+      <label>Avance manual % (si no usás rubros)<input id="o-av" inputmode="numeric" value="${esc(v.avance ?? "")}"></label>
+      <label class="full">Vincular con la web (Nuestros desarrollos)<select id="o-web"><option value="">No mostrar en la web</option><option value="obra-duplex-manantiales"${v.idweb === "obra-duplex-manantiales" ? " selected" : ""}>2 dúplex en Quebradas de Manantiales</option><option value="obra-humberto-primo"${v.idweb === "obra-humberto-primo" ? " selected" : ""}>Humberto Primo 675</option></select></label>
+      <label class="full">Notas<textarea id="o-not">${esc(v.notas || "")}</textarea></label>
+    </div>
+    <div class="pies"><span></span><div><button type="button" class="btn sec" data-cerrar>Cancelar</button><button class="btn" type="submit">Guardar</button></div></div></form>`, () => {
+    $("fo").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if(!val("o-nom")){ avisar("Poné un nombre."); return; }
+      const data = Object.assign(prev ? stripId(prev) : { rubros: [], ventas: [], bitacora: [] }, { nombre: val("o-nom"), direccion: val("o-dir"), estado: val("o-est"), inicio: val("o-ini"), entrega: val("o-ent"), m2: num(val("o-m2")) || "", loteUSD: num(val("o-lote")) || "", avance: num(val("o-av")) || "", idweb: val("o-web"), notas: val("o-not") });
+      const oid = prev ? prev.id : slug(data.nombre);
+      cerrar(); await escribir("obras", oid, data, prev ? stripId(prev) : null);
+      UI.obra = oid; pintar();
+    });
+  });
+}
+
+/* ---------- proveedores ---------- */
+function saldoProv(nombre){
+  const n = normal(nombre);
+  const comprometido = D.obpres.filter(p => p.elegido && normal(p.proveedor) === n).reduce((s, p) => s + usdPres(p), 0);
+  const pagado = D.obmovs.filter(x => normal(x.proveedor) === n && x.estado !== "Pendiente").reduce((s, x) => s + usdMov(x), 0);
+  const pendiente = D.obmovs.filter(x => normal(x.proveedor) === n && x.estado === "Pendiente").reduce((s, x) => s + usdMov(x), 0);
+  return { comprometido, pagado, pendiente, saldo: comprometido ? comprometido - pagado : pendiente };
+}
+function vProveedores(tabs){
+  cab("Obras", "Proveedores y contratistas con lo que se les pagó y lo que falta.", `<button class="btn" id="nv-prov">Nuevo proveedor</button>`);
+  const nombres = new Map();
+  D.proveedores.forEach(p => nombres.set(normal(p.nombre), p));
+  D.obmovs.forEach(x => { if(x.proveedor && !nombres.has(normal(x.proveedor))) nombres.set(normal(x.proveedor), { nombre: x.proveedor, rubro: x.rubro, _auto: true }); });
+  const L = [...nombres.values()].filter(p => coincide(p, ["nombre", "rubro", "tel"])).map(p => Object.assign({}, p, saldoProv(p.nombre))).sort((a, b) => b.pagado - a.pagado);
+  $("vista").innerHTML = tabs + filtroBarra(null, "Buscar proveedor") + (L.length ? `<div class="tabla scroll"><table class="stack"><thead><tr><th>Proveedor</th><th>Rubro</th><th style="text-align:right">Pagado</th><th style="text-align:right">Saldo</th><th></th></tr></thead><tbody>${L.map(p => `<tr data-prov="${esc(p.nombre)}"><td data-l="Proveedor"><b>${esc(p.nombre)}</b><small>${esc([p.tel, p.alias].filter(Boolean).join(" · "))}</small></td><td data-l="Rubro">${esc(p.rubro || "")}</td><td data-l="Pagado" class="num">${usd(p.pagado)}</td><td data-l="Saldo" class="num">${p.saldo > 1 ? `<b style="color:var(--warn)">${usd(p.saldo)}</b>` : "—"}</td><td data-l="">${waUrl(p.tel) ? `<a class="btn chico sec" href="${waUrl(p.tel)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">WhatsApp</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="vacio">Sin proveedores.</p>`);
+  document.querySelectorAll("[data-tabo]").forEach(b => b.onclick = () => { UI.tabO = b.dataset.tabo; pintar(); });
+  $("nv-prov").onclick = () => editarProv(null);
+  document.querySelectorAll("[data-prov]").forEach(tr => tr.onclick = () => editarProv(tr.dataset.prov));
+}
+function editarProv(nombre){
+  const prev = nombre ? D.proveedores.find(p => normal(p.nombre) === normal(nombre)) : null;
+  const v = prev || { nombre: nombre || "" };
+  const ms = nombre ? D.obmovs.filter(x => normal(x.proveedor) === normal(nombre)).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")) : [];
+  const s = nombre ? saldoProv(nombre) : null;
+  modal(`<form id="fpv" novalidate><h2>${nombre ? esc(nombre) : "Nuevo proveedor"}</h2>
+    <div class="form">
+      <label>Nombre<input id="pv-nom" value="${esc(v.nombre || "")}"></label>
+      <label>Rubro<input id="pv-rub" list="dl-rub" value="${esc(v.rubro || "")}"><datalist id="dl-rub">${RUBROS_TIPICOS.map(r => `<option value="${esc(r)}">`).join("")}</datalist></label>
+      <label>Teléfono<input id="pv-tel" type="tel" value="${esc(v.tel || "")}"></label>
+      <label>Alias o CBU<input id="pv-ali" value="${esc(v.alias || "")}"></label>
+      <label>CUIT<input id="pv-cuit" value="${esc(v.cuit || "")}"></label>
+      <label class="full">Notas<textarea id="pv-not">${esc(v.notas || "")}</textarea></label>
+    </div>
+    ${s ? `<div class="datos"><div><span>Presupuestos elegidos</span>${s.comprometido ? usd(s.comprometido) : "—"}</div><div><span>Pagado</span>${usd(s.pagado)}</div><div><span>Pendiente</span>${s.pendiente ? usd(s.pendiente) : "—"}</div><div><span>Saldo</span><b>${s.saldo > 1 ? usd(s.saldo) : "—"}</b></div></div>
+    ${ms.length ? `<details style="margin-top:10px"><summary class="ayuda" style="cursor:pointer;margin:0">Ver los ${ms.length} pagos</summary>${ms.slice(0, 60).map(x => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem"><span>${esc(fLarga(x.fecha))} · ${esc(x.descripcion)}<small style="display:block;color:var(--muted)">${esc(D.obras.find(o => o.id === x.obra)?.nombre || "")}</small></span><b>${usd(usdMov(x))}</b></div>`).join("")}</details>` : ""}` : ""}
+    <div class="pies">${prev ? `<button type="button" class="btn peligro" id="pv-del">Borrar</button>` : "<span></span>"}<div><button type="button" class="btn sec" data-cerrar>Cerrar</button><button class="btn" type="submit">Guardar</button></div></div></form>`, () => {
+    if(prev) $("pv-del").onclick = async () => { cerrar(); try{ await api("doc/proveedores/" + encodeURIComponent(prev.id), { method: "DELETE" }); sacarLocal("proveedores", prev.id); pintar(); }catch(e){ avisar(e.message); } };
+    $("fpv").addEventListener("submit", async ev => {
+      ev.preventDefault(); if(!val("pv-nom")) return;
+      const data = Object.assign(prev ? stripId(prev) : {}, { nombre: val("pv-nom"), rubro: val("pv-rub"), tel: val("pv-tel"), alias: val("pv-ali"), cuit: val("pv-cuit"), notas: val("pv-not") });
+      cerrar(); await escribir("proveedores", prev ? prev.id : nuevoId("prv"), data, prev ? stripId(prev) : null);
+    });
+  });
+}
+
+/* ---------- Excel ---------- */
+async function exportarExcel(o){
+  try{
+    if(!window.XLSX) await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el generador de Excel.")); document.head.appendChild(s); });
+    const ms = movsDe(o.id).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+    const filas = [["Tipo", "Fecha", "Descripcion", "Rubro", "Categoria", "Monto Pesos", "Dolar Blue", "Monto USD", "Proveedor", "Estado", "Fondos"]].concat(ms.map(x => [x.tipo || "", x.fecha ? parseF(x.fecha) : "", x.descripcion || "", x.rubro || "", x.categoria || "", +x.ars || 0, +x.blue || 0, Math.round(usdMov(x) * 100) / 100, x.proveedor || "", x.estado || "", x.fondos || ""]));
+    filas.push([], ["TOTAL", "", "", "", "", ms.reduce((s, x) => s + (+x.ars || 0), 0), "", Math.round(ms.reduce((s, x) => s + usdMov(x), 0) * 100) / 100]);
+    const r = resumenObra(o);
+    const res = [["Obra", o.nombre], ["Dirección", o.direccion || ""], ["Estado", o.estado || ""], ["Gastado (US$)", Math.round(r.gast)], ["Gastado (pesos)", Math.round(r.gastArs)], ["Presupuesto (US$)", Math.round(r.presup)], ["Avance %", r.avance], ["Lote (US$)", +o.loteUSD || 0], ["Costo total con lote (US$)", Math.round(r.costoTotal)], ["Metros cuadrados", r.m2], ["Costo por m² (US$)", r.m2 ? Math.round(r.gast / r.m2) : ""], ["Precio de venta total (US$)", r.precioTotal], ["Ganancia estimada (US$)", r.resultado === null ? "" : Math.round(r.resultado)], [], ["Rubro", "Presupuesto US$", "Gastado US$", "Avance %"]].concat((o.rubros || []).map(ru => [ru.nombre, +ru.presup || 0, Math.round(gastoRubro(o, ru.nombre)), +ru.avance || 0]));
+    const wb = XLSX.utils.book_new();
+    const w1 = XLSX.utils.aoa_to_sheet(filas, { cellDates: true }); w1["!cols"] = [{ wch: 13 }, { wch: 11 }, { wch: 42 }, { wch: 26 }, { wch: 16 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 10 }, { wch: 18 }];
+    for(let i = 2; i <= ms.length + 1; i++){ const c = w1["B" + i]; if(c) c.z = "dd/mm/yyyy"; }
+    XLSX.utils.book_append_sheet(wb, w1, "Gastos");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(res), "Resumen");
+    XLSX.writeFile(wb, (o.nombre + " - " + iso(hoy()) + ".xlsx").replace(/[\\/:*?"<>|]/g, ""));
+  }catch(e){ avisar(e.message); }
+}
+
+/* ---------- Sincronización con Google Sheets ---------- */
+const SCRIPT_SHEETS = `/* Panel GLEF ⇄ Google Sheets. Pegá este código en Extensiones > Apps Script y guardá. */
+const PANEL = "https://glefpropiedades.pages.dev";
+const COLS = ["Tipo","Fecha","Descripcion","Rubro","Categoria","Monto Pesos","Dolar Blue","Monto USD","Proveedor","Estado","Fondos","ID panel"];
+function onOpen(){ SpreadsheetApp.getUi().createMenu("GLEF").addItem("Sincronizar ahora","sincronizar").addItem("Configurar token","configurar").addItem("Sincronizar sola cada hora","instalar").addToUi(); }
+function configurar(){ const ui=SpreadsheetApp.getUi(); const r=ui.prompt("Token del panel","Pegá el token de sincronización que te dio el panel:",ui.ButtonSet.OK_CANCEL); if(r.getSelectedButton()==ui.Button.OK){ PropertiesService.getScriptProperties().setProperty("TOKEN",r.getResponseText().trim()); ui.alert("Listo. Ahora tocá GLEF > Sincronizar ahora."); } }
+function instalar(){ ScriptApp.getProjectTriggers().forEach(function(t){ScriptApp.deleteTrigger(t);}); ScriptApp.newTrigger("sincronizar").timeBased().everyHours(1).create(); SpreadsheetApp.getUi().alert("Listo: la planilla se sincroniza sola cada hora."); }
+function api_(ruta,metodo,cuerpo){ const tk=PropertiesService.getScriptProperties().getProperty("TOKEN"); if(!tk) throw new Error("Falta el token: GLEF > Configurar token"); const o={method:metodo||"get",headers:{"x-sync-token":tk,"x-glef":"1"},muteHttpExceptions:true,contentType:"application/json"}; if(cuerpo) o.payload=JSON.stringify(cuerpo); const r=UrlFetchApp.fetch(PANEL+"/api/"+ruta,o); if(r.getResponseCode()>=300) throw new Error("Panel: "+r.getContentText()); return JSON.parse(r.getContentText()); }
+function num_(v){ if(typeof v==="number") return v; v=String(v||"").replace(/[^0-9,.-]/g,""); if(v.indexOf(",")>=0) v=v.replace(/\\./g,"").replace(",","."); return parseFloat(v)||0; }
+function fecha_(v){ if(v instanceof Date) return Utilities.formatDate(v,"America/Argentina/Cordoba","yyyy-MM-dd"); const m=String(v).match(/(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); if(m) return m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2); return String(v).slice(0,10); }
+function hoja_(o){ return ("Panel - "+o.nombre).slice(0,90); }
+function sincronizar(){
+  const ss=SpreadsheetApp.getActiveSpreadsheet(); let d=api_("sync/obras"); const nuevos=[];
+  d.obras.forEach(function(o){ const sh=ss.getSheetByName(hoja_(o)); if(!sh) return; const v=sh.getDataRange().getValues();
+    for(let i=1;i<v.length;i++){ const r=v[i]; if(r[0]==="TOTAL"||r[11]||!r[1]||(!r[5]&&!r[7])) continue;
+      nuevos.push({ref:o.id+"#"+i,obra:o.id,tipo:r[0]||"Gasto",fecha:fecha_(r[1]),descripcion:r[2],rubro:r[3],categoria:r[4],ars:num_(r[5]),blue:num_(r[6]),usd:num_(r[7]),proveedor:r[8],estado:r[9],fondos:r[10]}); } });
+  if(nuevos.length){ api_("sync/movs","post",{movs:nuevos}); d=api_("sync/obras"); }
+  d.obras.forEach(function(o){ let sh=ss.getSheetByName(hoja_(o)); if(!sh) sh=ss.insertSheet(hoja_(o));
+    const ms=d.movs.filter(function(x){return x.obra===o.id;}).sort(function(a,b){return String(a.fecha).localeCompare(String(b.fecha));});
+    const f=ms.map(function(x){return [x.tipo||"",x.fecha?new Date(x.fecha+"T12:00:00"):"",x.descripcion||"",x.rubro||"",x.categoria||"",x.ars||0,x.blue||0,x.usd||0,x.proveedor||"",x.estado||"",x.fondos||"",x.id];});
+    sh.clear(); sh.getRange(1,1,1,COLS.length).setValues([COLS]).setFontWeight("bold").setBackground("#024AAB").setFontColor("#FFFFFF");
+    if(f.length){ sh.getRange(2,1,f.length,COLS.length).setValues(f); sh.getRange(2,2,f.length,1).setNumberFormat("dd/mm/yyyy"); sh.getRange(2,6,f.length,1).setNumberFormat("$ #,##0"); sh.getRange(2,8,f.length,1).setNumberFormat("#,##0.00"); }
+    const t=f.length+3; sh.getRange(t,1).setValue("TOTAL").setFontWeight("bold"); sh.getRange(t,6).setFormula("=SUM(F2:F"+(f.length+1)+")").setFontWeight("bold"); sh.getRange(t,8).setFormula("=SUM(H2:H"+(f.length+1)+")").setFontWeight("bold");
+    sh.setFrozenRows(1); sh.getRange(1,12).setNote("Para cargar un gasto acá: agregá una fila con fecha y monto, sin completar 'ID panel'. Para editar o borrar uno que ya tiene ID, hacelo en el panel.");
+  });
+}`;
+async function abrirSync(){
+  let est = { activo: false }; try{ est = await api("sync-token"); }catch{}
+  modal(`<h2>Sincronizar con Google Sheets</h2>
+    <p class="ayuda" style="margin-top:0">Tu planilla de Google queda con una hoja por obra («Panel - nombre de la obra») que se actualiza sola cada hora con lo que cargás en el panel. Si agregás una fila en esa hoja, pasa al panel en la próxima sincronización.</p>
+    <ol class="pasos-s">
+      <li>Abrí tu planilla en la compu y entrá a <b>Extensiones → Apps Script</b>.</li>
+      <li>Borrá lo que haya, pegá el código (botón «Copiar código») y tocá Guardar.</li>
+      <li>Volvé a la planilla y recargala: aparece el menú <b>GLEF</b>.</li>
+      <li>Tocá <b>Generar token</b> acá, copialo y en la planilla elegí <b>GLEF → Configurar token</b> y pegalo. Google te va a pedir permiso la primera vez.</li>
+      <li>Elegí <b>GLEF → Sincronizar ahora</b> y después <b>GLEF → Sincronizar sola cada hora</b>.</li>
+    </ol>
+    <div id="sy-tok">${est.activo ? `<p class="ayuda">Hay un token activo desde el ${esc(fLarga((est.creado || "").slice(0, 10)))}. Si generás otro, el anterior deja de funcionar.</p>` : ""}</div>
+    <div class="pies">${est.activo ? `<button type="button" class="btn peligro" id="sy-off">Desactivar</button>` : "<span></span>"}<div><button type="button" class="btn sec" id="sy-cod">Copiar código</button><button type="button" class="btn" id="sy-gen">Generar token</button></div></div>`, () => {
+    $("sy-cod").onclick = () => navigator.clipboard?.writeText(SCRIPT_SHEETS).then(() => avisar("Código copiado"), () => avisar("No se pudo copiar"));
+    $("sy-gen").onclick = async () => { try{ const r = await api("sync-token", { method: "POST" }); $("sy-tok").innerHTML = `<p class="ayuda">Copiá este token ahora: no se vuelve a mostrar.</p><div class="link-inv">${esc(r.token)}</div><button type="button" class="btn chico sec" id="sy-ct" style="margin-top:8px">Copiar token</button>`; $("sy-ct").onclick = () => navigator.clipboard?.writeText(r.token).then(() => avisar("Token copiado")); }catch(e){ avisar(e.message); } };
+    if($("sy-off")) $("sy-off").onclick = async () => { await api("sync-token", { method: "DELETE" }); cerrar(); avisar("Sincronización desactivada"); };
+  });
 }
 
 /* ===== cuentas ===== */

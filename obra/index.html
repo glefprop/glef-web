@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Avance de obra · GLEF</title>
+<link rel="icon" type="image/png" href="/logo-glef-azul.png">
+<style>
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:500;font-display:swap;src:url(/fonts/fraunces-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--azul:#024AAB;--azul-claro:#8EB6F2;--noche:#0A1F44;--cielo:#EEF3FA;--tinta:#12203A;--gris:#5A6780;--linea:#E1E7F0;--fondo:#F7F9FC;--ok:#1B8A4B;--okbg:#E3F5EA;--warn:#A15C00;--warnbg:#FFF2DD;--bad:#C2412D;--badbg:#FDE8E4;--serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 var(--sans);color:var(--tinta);background:var(--fondo);-webkit-font-smoothing:antialiased}
+.wrap{width:min(980px,100% - 32px);margin-inline:auto}
+header{background:var(--noche);color:#fff;padding:22px 0 30px}
+header img{height:34px;width:auto;display:block}
+header h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:-.015em;line-height:1.05;margin:24px 0 6px}
+header h1 em{font-style:italic;font-weight:500;color:var(--azul-claro)}
+header p{margin:0;color:rgba(255,255,255,.75)}
+main{padding:24px 0 60px}
+h2{font-family:var(--serif);font-weight:600;font-size:1.5rem;letter-spacing:-.01em;margin:34px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:-44px}
+.kpi{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 0 var(--linea),0 10px 30px -18px rgba(10,31,68,.35)}
+.kpi span{display:block;font-size:.85rem;font-weight:600;color:var(--gris)}
+.kpi b{display:block;font-family:var(--serif);font-size:1.6rem;color:var(--azul);margin-top:4px;font-weight:600}
+.card{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:18px;margin-bottom:12px}
+.card h3{margin:0;font-size:1.1rem}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin-top:12px;font-size:.95rem}
+.datos span{display:block;color:var(--gris);font-size:.8rem;font-weight:600}
+.meses{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mes{font-size:.8rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--linea);color:var(--gris)}
+.mes.ok{background:var(--okbg);color:var(--ok)}.mes.pend{background:var(--warnbg);color:var(--warn)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--linea)}
+th{text-align:left;font-size:.8rem;color:var(--gris);padding:12px 14px;border-bottom:1px solid var(--linea)}
+td{padding:12px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--cielo);color:var(--azul)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}
+.fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fotos img{width:84px;height:64px;object-fit:cover;border-radius:8px}
+.vacio{color:var(--gris)}
+small{color:var(--gris)}
+.err{background:#fff;border-radius:16px;padding:30px;text-align:center;margin-top:20px}
+footer{background:var(--azul);color:#fff;text-align:center;padding:28px 16px}
+footer b{display:block;font-family:var(--serif);font-size:1.8rem;font-weight:600}
+footer a{color:#fff;text-decoration:none}
+footer small{color:rgba(255,255,255,.8)}
+@media(max-width:640px){.tabla-movil thead{display:none}.tabla-movil tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--linea)}.tabla-movil td{border:0;padding:2px 0;text-align:left}.tabla-movil td.num{text-align:left}.tabla-movil td[data-l]::before{content:attr(data-l) ": ";color:var(--gris);font-size:.85rem}}
+.pbar{height:12px;border-radius:6px;background:var(--cielo);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--azul)}
+.bit{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px;margin-bottom:12px}
+.bit-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:10px}.bit-f img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/logo-glef.png" alt="GLEF Desarrollos y Propiedades" width="900" height="263"><h1 id="tit">Tu unidad</h1><p id="sub">Cargando…</p></div></header>
+<main class="wrap" id="app"></main>
+<footer><small>CONSULTAS POR WHATSAPP</small><b><a href="https://wa.me/5493513083830">351 308-3830</a></b><small>GLEF Desarrollos y Propiedades · Lorenzo Ghione · Mat. CPI 8518</small></footer>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const usd = n => "US$ " + Math.round(+n || 0).toLocaleString("es-AR");
+const fecha = s => { if(!s) return ""; const [y, m, d] = s.split("-").map(Number); return d + " " + MESES[m - 1].slice(0, 3) + " " + y; };
+const token = location.hash.slice(1), app = document.getElementById("app");
+function falla(t){ document.getElementById("sub").textContent = ""; app.innerHTML = `<div class="err"><p>${esc(t)}</p><p><a href="https://wa.me/5493513083830">Escribinos por WhatsApp</a></p></div>`; }
+if(!/^[a-f0-9]{40}$/.test(token)) falla("Este link no está completo. Pedile el tuyo a GLEF.");
+else fetch("/api/public/obra/" + token, { cache: "no-store" }).then(async r => { const d = await r.json(); if(!r.ok) throw new Error(d.error || "No se pudo cargar."); return d; }).then(d => {
+  const u = d.unidad, cs = u.cuotas || [], hoyI = new Date().toISOString().slice(0, 10);
+  const pagado = (+u.anticipo || 0) + cs.filter(c => c.pagada).reduce((s, c) => s + (+c.monto || 0), 0);
+  document.getElementById("tit").innerHTML = `Hola, <em>${esc(u.comprador || "")}</em>`;
+  document.getElementById("sub").textContent = d.obra.nombre + (u.unidad ? " · " + u.unidad : "");
+  const prox = cs.find(c => !c.pagada);
+  let h = `<div class="kpis">
+    <div class="kpi"><span>Avance de la obra</span><b>${d.obra.avance || 0} %</b></div>
+    <div class="kpi"><span>Entrega estimada</span><b>${esc(d.obra.entrega || "—")}</b></div>
+    <div class="kpi"><span>Pagado</span><b>${usd(pagado)}</b></div>
+    <div class="kpi"><span>Próxima cuota</span><b>${prox ? usd(prox.monto) : "—"}</b>${prox ? `<small>${prox.vence < hoyI ? "Venció el " : "Vence el "}${esc(fecha(prox.vence))}</small>` : ""}</div></div>
+  <div class="card" style="margin-top:16px"><h3>Avance</h3><div class="pbar"><i style="width:${Math.min(100, d.obra.avance || 0)}%"></i></div><small>${esc(d.obra.estado || "")}${d.obra.direccion ? " · " + esc(d.obra.direccion) : ""}</small></div>`;
+  if(cs.length) h += `<h2>Tu plan de pagos</h2><div class="card"><div class="datos" style="margin-top:0"><div><span>Precio</span>${usd(u.precio)}</div>${u.anticipo ? `<div><span>Anticipo</span>${usd(u.anticipo)}</div>` : ""}<div><span>Pagado</span>${usd(pagado)}</div><div><span>Saldo</span>${usd((+u.precio || 0) - pagado)}</div></div><div class="meses">${cs.map(c => `<span class="mes ${c.pagada ? "ok" : c.vence < hoyI ? "pend" : ""}">Cuota ${esc(c.n)} · ${usd(c.monto)} · ${c.pagada ? "pagada" : esc(fecha(c.vence))}</span>`).join("")}</div></div>`;
+  h += `<h2>Cómo va la obra</h2>` + (d.bitacora.length ? d.bitacora.map(b => `<div class="bit"><b>${esc(fecha(b.fecha))}</b>${b.texto ? `<p style="margin:6px 0 0">${esc(b.texto)}</p>` : ""}${(b.fotos || []).length ? `<div class="bit-f">${b.fotos.map(f => `<a href="${esc(f)}" target="_blank" rel="noopener"><img src="${esc(f)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}</div>`).join("") : `<p class="vacio">Pronto vas a ver acá las fotos del avance.</p>`);
+  app.innerHTML = h;
+}).catch(e => falla(e.message));
+}
+</script>
+</body>
+</html>
